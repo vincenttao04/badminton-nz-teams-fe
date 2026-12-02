@@ -8,7 +8,10 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Badminton NZ Team Events",
+  title: {
+    default: "Badminton NZ Team Events",
+    template: "%s | Badminton NZ Team Events",
+  },
   description:
     "Team event lineup submission and checking for Badminton New Zealand.",
 };
