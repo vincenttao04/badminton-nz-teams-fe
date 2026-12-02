@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { SessionControls } from "@/components/session-controls";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 // The app shell bar: the logo on the left, actions and the theme toggle on the
@@ -15,6 +16,7 @@ export function NavBar({ children }: { children?: ReactNode }) {
         </Link>
         <div className="flex items-center gap-2">
           {children}
+          <SessionControls />
           <ThemeToggle />
         </div>
       </div>
