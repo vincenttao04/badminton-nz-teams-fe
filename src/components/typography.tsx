@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const typographyVariants = cva("", {
   variants: {
     variant: {
-      h1: "text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em] md:text-[2rem]",
+      h1: "text-[1.75rem] font-bold leading-[1.2] tracking-[-0.01em] uppercase md:text-[2rem]",
       h2: "text-[1.375rem] font-semibold leading-[1.3] tracking-[-0.005em] md:text-2xl",
       h3: "text-lg font-semibold leading-[1.35]",
       h4: "text-base font-semibold leading-[1.4]",
