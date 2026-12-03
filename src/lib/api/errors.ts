@@ -14,6 +14,9 @@ export function isUnauthorized(error: unknown) {
 }
 
 // Returns the response data or throws an ApiError with the backend's error message.
+// - FastAPI errors: {"detail": string}
+// - Invalid input: {"detail": [{"msg": string, ...}]}
+// - Failed rules check: {"detail": {"ok": false, "findings": [{"message": string, ...}]}}.
 export async function unwrap<T>(
   request: Promise<{ data?: T; error?: unknown; response: Response }>,
 ): Promise<T> {
@@ -29,5 +32,8 @@ function detailOf(error: unknown) {
   if (Array.isArray(detail) && typeof detail[0]?.msg === "string") {
     return detail[0].msg as string;
   }
+  const findings = (detail as { findings?: { message?: unknown }[] } | null)
+    ?.findings;
+  if (typeof findings?.[0]?.message === "string") return findings[0].message;
   return "Something went wrong. Please try again.";
 }
