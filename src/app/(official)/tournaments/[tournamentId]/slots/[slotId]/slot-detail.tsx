@@ -12,6 +12,8 @@ import { formatDuration } from "@/lib/dates";
 import { slotName, slotWindow } from "@/lib/slots";
 import { useNow } from "@/lib/use-now";
 
+import { CloseSlotDialog } from "./close-slot-dialog";
+import { ExtendCutOffDialog, ReopenSlotDialog } from "./cut-off-dialogs";
 import { SubmissionsTable } from "./submissions-table";
 
 export function SlotDetail({
@@ -81,6 +83,29 @@ export function SlotDetail({
         title={name}
         badge={<StatusBadge status={slot.status} />}
         description={`${slotWindow(slot, now)}${countdown}`}
+        actions={
+          slot.status === "open" ? (
+            <>
+              <ExtendCutOffDialog
+                tournamentId={tournamentId}
+                slotId={slot.id}
+                name={name}
+                cutOff={slot.closes_at}
+              />
+              <CloseSlotDialog
+                tournamentId={tournamentId}
+                slot={slot}
+                name={name}
+              />
+            </>
+          ) : (
+            <ReopenSlotDialog
+              tournamentId={tournamentId}
+              slotId={slot.id}
+              name={name}
+            />
+          )
+        }
       />
       <SubmissionsTable slot={slot} />
     </div>

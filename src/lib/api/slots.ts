@@ -1,12 +1,13 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 
 export type SlotOpen = components["schemas"]["SlotOpen"];
+export type SlotUpdate = components["schemas"]["SlotUpdate"];
 
 // Opens a round slot; refreshes everything cached for the tournament.
 export function useOpenSlot(tournamentId: string) {
@@ -23,5 +24,27 @@ export function useOpenSlot(tournamentId: string) {
       queryClient.invalidateQueries({
         queryKey: ["tournaments", tournamentId],
       }),
+  });
+}
+
+// Closes, reopens, extends, or re-admits teams for a slot, then refreshes the
+// slot and its tournament.
+export function useUpdateSlot(tournamentId: string, slotId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SlotUpdate) =>
+      unwrap(
+        api.PATCH("/v1/slots/{slot_id}", {
+          params: { path: { slot_id: slotId } },
+          body,
+        }),
+      ),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["tournaments", tournamentId],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["slots", slotId] }),
+      ]),
   });
 }
