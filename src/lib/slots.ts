@@ -1,11 +1,26 @@
 import type { Status } from "@/components/status-badge";
 import type { components } from "@/lib/api/schema";
+import { formatDateTime } from "@/lib/dates";
 
 export type SubmissionSummary = components["schemas"]["SubmissionSummary"];
 
 // Slots are named by opening order: the first opened is Round Slot 1.
 export function slotName(index: number) {
   return `Round Slot ${index + 1}`;
+}
+
+// "Opened 13 Nov 2026, 1:00 PM. Cut-off 13 Nov 2026, 2:30 PM."
+// Says "Opens/Opened" depending on the current time or "No cut-off set".
+export function slotWindow(
+  slot: { opens_at: string; closes_at: string | null },
+  now: number | null,
+) {
+  const opensAt = Date.parse(slot.opens_at);
+  const opened = now !== null && opensAt > now ? "Opens" : "Opened";
+  const cutOff = slot.closes_at
+    ? `Cut-off ${formatDateTime(slot.closes_at)}.`
+    : "No cut-off set.";
+  return `${opened} ${formatDateTime(opensAt)}. ${cutOff}`;
 }
 
 export function submissionStatus(submission: SubmissionSummary): Status {
@@ -32,4 +47,12 @@ export function reviewSummary(counts: ReturnType<typeof countSubmissions>) {
     counts.toReview && `${counts.toReview} to review`,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(", ") : "Nothing to review";
+}
+
+// The team_ids to send for a slot.
+export function admittedTeamIds(
+  selected: ReadonlySet<string>,
+  teamCount: number,
+) {
+  return selected.size === teamCount ? [] : Array.from(selected); // empty array means "all teams"
 }

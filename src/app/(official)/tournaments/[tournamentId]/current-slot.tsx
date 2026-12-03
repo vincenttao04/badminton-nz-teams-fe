@@ -6,8 +6,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { Typography } from "@/components/typography";
 import { buttonVariants } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
-import { formatDateTime, formatDuration, formatTime } from "@/lib/dates";
-import { countSubmissions, submissionStatus } from "@/lib/slots";
+import { formatDuration, formatTime } from "@/lib/dates";
+import { countSubmissions, slotWindow, submissionStatus } from "@/lib/slots";
 import { useNow } from "@/lib/use-now";
 
 type Slot = components["schemas"]["DashboardSlot"] & { name: string };
@@ -23,7 +23,6 @@ export function CurrentSlot({
 }) {
   const now = useNow();
   const counts = countSubmissions(slot.submissions);
-  const opensAt = Date.parse(slot.opens_at);
   const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
   const headingId = `slot-${slot.id}`;
 
@@ -41,11 +40,7 @@ export function CurrentSlot({
             <StatusBadge status="open" />
           </div>
           <Typography variant="body-sm" className="text-muted-foreground">
-            {now !== null && opensAt > now ? "Opens" : "Opened"}{" "}
-            {formatDateTime(opensAt)}.{" "}
-            {closesAt
-              ? `Cut-off ${formatDateTime(closesAt)}.`
-              : "No cut-off set."}
+            {slotWindow(slot, now)}
           </Typography>
         </div>
         <Link

@@ -3,7 +3,9 @@
 import { PlusIcon } from "@phosphor-icons/react";
 import { useState, type SubmitEvent } from "react";
 
+import { ErrorState } from "@/components/error-state";
 import { SkeletonText } from "@/components/loading-skeleton";
+import { TeamPicker } from "@/components/team-picker";
 import { Typography } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,10 +20,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { components } from "@/lib/api/schema";
 import { useOpenSlot } from "@/lib/api/slots";
 import { useTournamentTeams } from "@/lib/api/tournaments";
 import { fromNzInput, toNzInput } from "@/lib/dates";
-import { slotName } from "@/lib/slots";
+import { admittedTeamIds, slotName } from "@/lib/slots";
+
+type Team = components["schemas"]["TeamSummary"];
 
 export function OpenSlotDialog({
   tournamentId,
@@ -31,6 +36,7 @@ export function OpenSlotDialog({
   slotCount: number;
 }) {
   const [open, setOpen] = useState(false);
+  const teams = useTournamentTeams(tournamentId);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
@@ -45,11 +51,18 @@ export function OpenSlotDialog({
             the cut-off.
           </DialogDescription>
         </DialogHeader>
-        {/* Inside the content, so every open starts from a fresh form. */}
-        <OpenSlotForm
-          tournamentId={tournamentId}
-          onOpened={() => setOpen(false)}
-        />
+        {/* The form mounts inside the content, so every open starts fresh. */}
+        {teams.data ? (
+          <OpenSlotForm
+            tournamentId={tournamentId}
+            teams={teams.data}
+            onOpened={() => setOpen(false)}
+          />
+        ) : teams.isError ? (
+          <ErrorState onRetry={() => teams.refetch()} />
+        ) : (
+          <SkeletonText lines={6} />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -57,26 +70,19 @@ export function OpenSlotDialog({
 
 function OpenSlotForm({
   tournamentId,
+  teams,
   onOpened,
 }: {
   tournamentId: string;
+  teams: Team[];
   onOpened: () => void;
 }) {
-  const teams = useTournamentTeams(tournamentId);
   const openSlot = useOpenSlot(tournamentId);
   const [opensAt] = useState(() => toNzInput(Date.now()));
-  // Every team starts admitted; this holds the ones unticked.
-  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const [selected, setSelected] = useState<ReadonlySet<string>>(
+    () => new Set(teams.map((team) => team.id)),
+  );
   const [formError, setFormError] = useState<string | null>(null);
-
-  const allTeams = teams.data ?? [];
-  const admitted = allTeams.filter((team) => !excluded.has(team.id));
-
-  function toggle(teamId: string) {
-    const next = new Set(excluded);
-    if (!next.delete(teamId)) next.add(teamId);
-    setExcluded(next);
-  }
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -88,7 +94,7 @@ function OpenSlotForm({
       setFormError("The cut-off must be after the slot opens.");
       return;
     }
-    if (admitted.length === 0) {
+    if (selected.size === 0) {
       setFormError("Admit at least one team.");
       return;
     }
@@ -97,12 +103,7 @@ function OpenSlotForm({
       {
         opens_at: fromNzInput(opens),
         closes_at: closes ? fromNzInput(closes) : null,
-        // With every team ticked, send none: the slot then admits all teams,
-        // including any added later.
-        team_ids:
-          admitted.length === allTeams.length
-            ? null
-            : admitted.map((team) => team.id),
+        team_ids: admittedTeamIds(selected, teams.length),
       },
       { onSuccess: onOpened },
     );
@@ -137,60 +138,17 @@ function OpenSlotForm({
             Admitted teams
           </Typography>
         </legend>
-        {teams.isError ? (
-          <p role="alert" className="text-danger text-sm">
-            We could not load the teams.{" "}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => teams.refetch()}
-            >
-              Try again
-            </button>
-          </p>
-        ) : !teams.data ? (
-          <SkeletonText lines={4} />
-        ) : allTeams.length === 0 ? (
+        {teams.length === 0 ? (
           <Typography variant="body-sm" className="text-muted-foreground">
             This tournament has no teams yet.
           </Typography>
         ) : (
           <>
-            <div className="flex items-center justify-between gap-3">
-              <Typography variant="caption">
-                {admitted.length} of {allTeams.length} selected
-              </Typography>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  setExcluded(
-                    excluded.size === 0
-                      ? new Set(allTeams.map((team) => team.id))
-                      : new Set(),
-                  )
-                }
-              >
-                {excluded.size === 0 ? "Clear all" : "Select all"}
-              </Button>
-            </div>
-            <div className="grid gap-x-4 sm:grid-cols-2">
-              {allTeams.map((team) => (
-                <label
-                  key={team.id}
-                  className="flex min-h-9 items-center gap-2 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    checked={!excluded.has(team.id)}
-                    onChange={() => toggle(team.id)}
-                    className="accent-primary size-4"
-                  />
-                  {team.name}
-                </label>
-              ))}
-            </div>
+            <TeamPicker
+              teams={teams}
+              selected={selected}
+              onChange={setSelected}
+            />
             <Typography variant="caption" as="p">
               Only the teams playing this round. A team that is not selected
               cannot submit.
@@ -208,7 +166,7 @@ function OpenSlotForm({
         <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
         <Button
           type="submit"
-          disabled={openSlot.isPending || allTeams.length === 0}
+          disabled={openSlot.isPending || teams.length === 0}
         >
           {openSlot.isPending ? "Opening…" : "Open slot"}
         </Button>
