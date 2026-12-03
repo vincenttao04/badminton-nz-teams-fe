@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/error-state";
 import { SkeletonText } from "@/components/loading-skeleton";
 import { useActiveTournaments } from "@/lib/api/tournaments";
 
-// First step of team sign in.
+// Step one of team sign in.
 // Skip this step if there is only one tournament running.
 export function TournamentPicker() {
   const router = useRouter();
