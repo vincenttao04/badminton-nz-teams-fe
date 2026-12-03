@@ -1,20 +1,56 @@
 // Use the venue's timezone, regardless of the device's timezone.
 const ZONE = "Pacific/Auckland";
 
-// Use short month names, e.g. "Sep" instead of "Sept".
-const dateParts = new Intl.DateTimeFormat("en-US", {
+// Use short month names, e.g. "Sep" instead of "Sept", "PM" instead of "P.M.".
+const displayParts = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "short",
   year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
   timeZone: ZONE,
 });
 
+// The 24-hour parts a date and time input uses.
+const inputParts = new Intl.DateTimeFormat("en-US", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: ZONE,
+});
+
+function partsOf(format: Intl.DateTimeFormat, value: string | number) {
+  const parts = format.formatToParts(new Date(value));
+  return (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+}
+
 // Format a date, e.g. "13 Nov 2026".
 export function formatDate(value: string | number) {
-  const parts = dateParts.formatToParts(new Date(value));
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value;
+  const part = partsOf(displayParts, value);
   return `${part("day")} ${part("month")} ${part("year")}`;
+}
+
+// Format a time, e.g. "2:30 PM".
+export function formatTime(value: string | number) {
+  const part = partsOf(displayParts, value);
+  return `${part("hour")}:${part("minute")} ${part("dayPeriod")}`;
+}
+
+// Format a date and time, e.g. "13 Nov 2026, 2:30 PM".
+export function formatDateTime(value: string | number) {
+  return `${formatDate(value)}, ${formatTime(value)}`;
+}
+
+// Format a duration, e.g. "1 h 30 min" or "45 min".
+export function formatDuration(ms: number) {
+  const minutes = Math.max(0, Math.round(ms / 60_000));
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ""}`;
 }
 
 // Format a tournament date range. Subtract 1 ms to get the final day.
@@ -30,6 +66,12 @@ export function fromNzInput(value: string) {
   // Recalculate the offset in case the conversion crosses a DST change.
   const guess = asUtc - offsetMinutes(asUtc) * 60_000;
   return new Date(asUtc - offsetMinutes(guess) * 60_000).toISOString();
+}
+
+// An instant as a date and time input value in NZ time, "2026-11-13T14:30".
+export function toNzInput(value: string | number) {
+  const part = partsOf(inputParts, value);
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
 }
 
 // Get the instant after the specified NZ calendar day.
