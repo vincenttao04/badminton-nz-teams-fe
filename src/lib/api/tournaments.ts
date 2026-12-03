@@ -1,0 +1,27 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { api } from "@/lib/api/client";
+import { unwrap } from "@/lib/api/errors";
+
+// Tournaments running now. Public: team sign in starts here.
+export function useActiveTournaments() {
+  return useQuery({
+    queryKey: ["tournaments", "active"],
+    queryFn: () => unwrap(api.GET("/v1/tournaments/active")),
+  });
+}
+
+// A tournament's teams. Public while it runs; officials can read it any time.
+export function useTournamentTeams(tournamentId: string) {
+  return useQuery({
+    queryKey: ["tournaments", tournamentId, "teams"],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/tournaments/{tournament_id}/teams", {
+          params: { path: { tournament_id: tournamentId } },
+        }),
+      ),
+  });
+}
