@@ -13,6 +13,13 @@ export function isUnauthorized(error: unknown) {
   return error instanceof ApiError && error.status === 401;
 }
 
+// A missing record, or an invalid link id (422).
+export function isNotFound(error: unknown) {
+  return (
+    error instanceof ApiError && (error.status === 404 || error.status === 422)
+  );
+}
+
 // Returns the response data or throws an ApiError with the backend's error message.
 // - FastAPI errors: {"detail": string}
 // - Invalid input: {"detail": [{"msg": string, ...}]}

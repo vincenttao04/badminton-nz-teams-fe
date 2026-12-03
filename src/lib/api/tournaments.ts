@@ -34,6 +34,31 @@ export function useActiveTournaments() {
   });
 }
 
+export function useTournament(tournamentId: string) {
+  return useQuery({
+    queryKey: ["tournaments", tournamentId],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/tournaments/{tournament_id}", {
+          params: { path: { tournament_id: tournamentId } },
+        }),
+      ),
+  });
+}
+
+export function useDashboard(tournamentId: string) {
+  return useQuery({
+    queryKey: ["tournaments", tournamentId, "dashboard"],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/tournaments/{tournament_id}/dashboard", {
+          params: { path: { tournament_id: tournamentId } },
+        }),
+      ),
+    refetchInterval: 30_000,
+  });
+}
+
 // A tournament's teams. Public while it runs; officials can read it any time.
 export function useTournamentTeams(tournamentId: string) {
   return useQuery({
