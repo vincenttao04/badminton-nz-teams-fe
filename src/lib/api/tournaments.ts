@@ -16,6 +16,16 @@ export function useTournaments() {
   });
 }
 
+export function useCreateTournament() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TournamentCreate) =>
+      unwrap(api.POST("/v1/tournaments", { body })),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["tournaments"] }),
+  });
+}
+
 // Tournaments running now. Public: team sign in starts here.
 export function useActiveTournaments() {
   return useQuery({
