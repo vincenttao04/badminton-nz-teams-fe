@@ -1,9 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
+import type { components } from "@/lib/api/schema";
+
+export type TournamentCreate = components["schemas"]["TournamentCreate"];
+
+// Every tournament. Officials only.
+export function useTournaments() {
+  return useQuery({
+    queryKey: ["tournaments"],
+    queryFn: () => unwrap(api.GET("/v1/tournaments")),
+  });
+}
 
 // Tournaments running now. Public: team sign in starts here.
 export function useActiveTournaments() {
