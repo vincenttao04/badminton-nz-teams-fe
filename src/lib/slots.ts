@@ -3,6 +3,7 @@ import type { components } from "@/lib/api/schema";
 import { formatDateTime } from "@/lib/dates";
 
 export type SubmissionSummary = components["schemas"]["SubmissionSummary"];
+type LineupStatus = components["schemas"]["LineupStatus"];
 
 // Slots are named by opening order: the first opened is Round Slot 1.
 export function slotName(index: number) {
@@ -23,8 +24,14 @@ export function slotWindow(
   return `${opened} ${formatDateTime(opensAt)}. ${cutOff}`;
 }
 
+export function lineupStatus(status: LineupStatus): Status {
+  return status === "submitted" ? "approved" : status;
+}
+
 export function submissionStatus(submission: SubmissionSummary): Status {
-  return submission.lineup_status ?? "outstanding";
+  return submission.lineup_status
+    ? lineupStatus(submission.lineup_status)
+    : "outstanding";
 }
 
 export function countSubmissions(submissions: SubmissionSummary[]) {
@@ -35,18 +42,16 @@ export function countSubmissions(submissions: SubmissionSummary[]) {
     submitted: submissions.filter((s) => s.submitted).length,
     approved: withStatus("approved"),
     flagged: withStatus("flagged"),
-    toReview: withStatus("submitted"),
   };
 }
 
-// "6 approved, 1 flagged, 1 to review", leaving out the zeros.
+// "6 approved, 1 flagged", leaving out the zeros.
 export function reviewSummary(counts: ReturnType<typeof countSubmissions>) {
   const parts = [
     counts.approved && `${counts.approved} approved`,
     counts.flagged && `${counts.flagged} flagged`,
-    counts.toReview && `${counts.toReview} to review`,
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(", ") : "Nothing to review";
+  return parts.length > 0 ? parts.join(", ") : "No lineups";
 }
 
 // The team_ids to send for a slot.
