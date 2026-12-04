@@ -14,6 +14,7 @@ import { useNow } from "@/lib/use-now";
 
 import { CloseSlotDialog } from "./close-slot-dialog";
 import { ExtendCutOffDialog, ReopenSlotDialog } from "./cut-off-dialogs";
+import { ManageTeamsDialog } from "./manage-teams-dialog";
 import { SubmissionsTable } from "./submissions-table";
 
 export function SlotDetail({
@@ -91,6 +92,11 @@ export function SlotDetail({
                 slotId={slot.id}
                 name={name}
                 cutOff={slot.closes_at}
+              />
+              <ManageTeamsDialog
+                tournamentId={tournamentId}
+                slot={slot}
+                name={name}
               />
               <CloseSlotDialog
                 tournamentId={tournamentId}

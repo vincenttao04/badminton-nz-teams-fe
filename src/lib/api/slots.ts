@@ -27,6 +27,19 @@ export function useOpenSlot(tournamentId: string) {
   });
 }
 
+// The teams a slot admits.
+export function useSlotTeams(slotId: string) {
+  return useQuery({
+    queryKey: ["slots", slotId, "teams"],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/slots/{slot_id}/teams", {
+          params: { path: { slot_id: slotId } },
+        }),
+      ),
+  });
+}
+
 // Closes, reopens, extends, or re-admits teams for a slot, then refreshes the
 // slot and its tournament.
 export function useUpdateSlot(tournamentId: string, slotId: string) {
