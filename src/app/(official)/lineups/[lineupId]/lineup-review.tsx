@@ -1,0 +1,106 @@
+"use client";
+
+import { BackLink } from "@/components/back-link";
+import { CheckResult } from "@/components/check-result";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
+import { LineupLayout } from "@/components/lineup-layout";
+import { SkeletonText } from "@/components/loading-skeleton";
+import { PageHeader } from "@/components/page-header";
+import { StatusBadge } from "@/components/status-badge";
+import { Typography } from "@/components/typography";
+import { isNotFound } from "@/lib/api/errors";
+import { useLineup } from "@/lib/api/lineups";
+import { useSlot } from "@/lib/api/slots";
+import { useDashboard } from "@/lib/api/tournaments";
+import { formatDateTime } from "@/lib/dates";
+import { lineupStatus, slotName } from "@/lib/slots";
+
+// One team's submitted lineup, read only, with the rules engine's check result
+export function LineupReview({ lineupId }: { lineupId: string }) {
+  const lineup = useLineup(lineupId);
+  const slot = useSlot(lineup.data?.round_slot_id);
+  // Only for the slot's name; the page does not wait for it.
+  const dashboard = useDashboard(slot.data?.tournament_id);
+
+  const error = lineup.error ?? slot.error;
+  if (error) {
+    return isNotFound(error) ? (
+      <EmptyState
+        title="Lineup not found"
+        description="The link may be wrong, or the lineup may have been removed."
+        action={<BackLink href="/tournaments">Tournaments</BackLink>}
+      />
+    ) : (
+      <ErrorState
+        onRetry={() => {
+          lineup.refetch();
+          slot.refetch();
+        }}
+      />
+    );
+  }
+  if (!lineup.data || !slot.data) return <SkeletonText lines={8} />;
+
+  const { team_name, version, status, submitted_at, copied_at, entries } =
+    lineup.data;
+  const index = dashboard.data?.slots.findIndex(
+    ({ id }) => id === slot.data.id,
+  );
+  const name =
+    index !== undefined && index >= 0 ? slotName(index) : "Round slot";
+  const description = [
+    `Tie Lineup for ${name}.`,
+    `Version ${version}, submitted ${formatDateTime(submitted_at)}.`,
+    copied_at
+      ? `Copied into Tournament Software ${formatDateTime(copied_at)}.`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div className="space-y-6">
+      <BackLink
+        href={`/tournaments/${slot.data.tournament_id}/slots/${slot.data.id}`}
+      >
+        {name}
+      </BackLink>
+      <PageHeader
+        title={team_name}
+        badge={<StatusBadge status={lineupStatus(status)} />}
+        description={description}
+      />
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <section aria-labelledby="check" className="space-y-3">
+          <Typography variant="h2" id="check">
+            Check result
+          </Typography>
+          <CheckResult result={lineup.data.result} />
+          <Typography variant="caption" as="p">
+            {status === "superseded"
+              ? "A newer version replaces this lineup."
+              : slot.data.status === "open"
+                ? "Checked against the team's Approved Team List. The final check runs when the slot closes."
+                : "The final check against the team's Approved Team List."}
+          </Typography>
+        </section>
+
+        <section aria-labelledby="lineup" className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <Typography variant="h2" id="lineup">
+              Lineup
+            </Typography>
+            <Typography variant="caption">
+              In the order entered into Tournament Software
+            </Typography>
+          </div>
+          <div className="bg-card border">
+            <LineupLayout entries={entries} result={lineup.data.result} />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

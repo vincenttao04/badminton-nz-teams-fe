@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -24,6 +29,21 @@ export function useOpenSlot(tournamentId: string) {
       queryClient.invalidateQueries({
         queryKey: ["tournaments", tournamentId],
       }),
+  });
+}
+
+// One round slot. Waits while the id is not yet known.
+export function useSlot(slotId: string | undefined) {
+  return useQuery({
+    queryKey: ["slots", slotId],
+    queryFn: slotId
+      ? () =>
+          unwrap(
+            api.GET("/v1/slots/{slot_id}", {
+              params: { path: { slot_id: slotId } },
+            }),
+          )
+      : skipToken,
   });
 }
 
