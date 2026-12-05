@@ -48,19 +48,39 @@ export function isComplete(event: Event, pick: Pick | undefined) {
   return Boolean(pick?.player && (!isDoubles(event) || pick.partner));
 }
 
-// TODO: Keep already picked players selectable, but if they are picked again, remove from other positions.
-
-// Gets players picked in other positions of the event, so they can't be
-// selected again in the current position.
-export function pickedInEvent(picks: Picks, event: Event, except?: number) {
-  const picked = new Set<string>();
+// Where each player is picked in an event: player id to position.
+export function pickedInEvent(picks: Picks, event: Event) {
+  const picked = new Map<string, number>();
   for (const [key, pick] of Object.entries(picks)) {
     const [pickEvent, position] = key.split(":");
-    if (pickEvent !== event || Number(position) === except) continue;
-    if (pick.player) picked.add(pick.player);
-    if (pick.partner) picked.add(pick.partner);
+    if (pickEvent !== event) continue;
+    if (pick.player) picked.set(pick.player, Number(position));
+    if (pick.partner) picked.set(pick.partner, Number(position));
   }
   return picked;
+}
+
+// Assigns a player to a position, removing them from any other position
+// in the same event to prevent duplicate selections.
+export function withPick(
+  picks: Picks,
+  event: Event,
+  position: number,
+  field: keyof Pick,
+  playerId: string,
+): Picks {
+  const next: Picks = {};
+  for (const [key, pick] of Object.entries(picks)) {
+    next[key] = key.startsWith(`${event}:`)
+      ? {
+          player: pick.player === playerId ? undefined : pick.player,
+          partner: pick.partner === playerId ? undefined : pick.partner,
+        }
+      : pick;
+  }
+  const key = pickKey(event, position);
+  next[key] = { ...next[key], [field]: playerId };
+  return next;
 }
 
 // The complete picks as lineup entries for the API, in tie order.

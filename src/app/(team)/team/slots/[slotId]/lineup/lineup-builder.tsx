@@ -24,7 +24,7 @@ import { formatDateTime } from "@/lib/dates";
 import type { Event } from "@/lib/events";
 import {
   eventPositions,
-  pickKey,
+  withPick,
   toEntries,
   toPicks,
   type LineupEntry,
@@ -186,11 +186,7 @@ function BuilderForm({
     field: keyof Pick,
     playerId: string,
   ) {
-    const key = pickKey(event, position);
-    setPicks((prev) => ({
-      ...prev,
-      [key]: { ...prev[key], [field]: playerId },
-    }));
+    setPicks((prev) => withPick(prev, event, position, field, playerId));
   }
 
   return (

@@ -25,9 +25,8 @@ import { TeamListDialog } from "./team-list-dialog";
 
 type ApprovedEntry = components["schemas"]["ApprovedEntryResponse"];
 
-// One event's positions, each picked from the event's Approved Team List.
-// A pair is picked one player at a time.
-// A player already in the event is not offered again.
+// Shows player selections for each position in an event, using the Approved
+// Team List. Doubles partners are selected separately.
 export function EventPicks({
   event,
   label,
@@ -52,6 +51,7 @@ export function EventPicks({
   const done = positions.filter((position) =>
     isComplete(event, picks[pickKey(event, position)]),
   ).length;
+  const picked = pickedInEvent(picks, event);
   const headingId = `event-${event}`;
 
   return (
@@ -76,10 +76,6 @@ export function EventPicks({
 
       {positions.map((position) => {
         const pick = picks[pickKey(event, position)] ?? {};
-        const elsewhere = pickedInEvent(picks, event, position);
-        // For doubels: a pair of pickers do not offer each other's choice.
-        const besides = (id?: string) =>
-          id ? new Set([...elsewhere, id]) : elsewhere;
         return (
           <div key={position} className="flex items-start gap-3">
             <span className="text-muted-foreground w-4 pt-3 text-sm font-medium tabular-nums">
@@ -91,7 +87,7 @@ export function EventPicks({
                 placeholder="Choose player"
                 players={players}
                 value={pick.player}
-                unavailable={besides(pick.partner)}
+                picked={picked}
                 onChange={(id) => onPick(event, position, "player", id)}
               />
               {isDoubles(event) ? (
@@ -100,7 +96,7 @@ export function EventPicks({
                   placeholder="Choose partner"
                   players={players}
                   value={pick.partner}
-                  unavailable={besides(pick.player)}
+                  picked={picked}
                   onChange={(id) => onPick(event, position, "partner", id)}
                 />
               ) : null}
@@ -117,14 +113,14 @@ function PlayerSelect({
   placeholder,
   players,
   value,
-  unavailable,
+  picked,
   onChange,
 }: {
   label: string;
   placeholder: string;
   players: Player[];
   value: string | undefined;
-  unavailable: ReadonlySet<string>;
+  picked: ReadonlyMap<string, number>;
   onChange: (playerId: string) => void;
 }) {
   return (
@@ -142,16 +138,23 @@ function PlayerSelect({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {players.map((player) => (
-          <SelectItem
-            key={player.id}
-            value={player.id}
-            disabled={unavailable.has(player.id)}
-            className="min-h-11 text-sm"
-          >
-            {player.full_name}
-          </SelectItem>
-        ))}
+        {players.map((player) => {
+          const position = picked.get(player.id);
+          return (
+            <SelectItem
+              key={player.id}
+              value={player.id}
+              className="min-h-11 text-sm"
+            >
+              {player.full_name}
+              {position !== undefined && player.id !== value ? (
+                <span className="text-muted-foreground ml-auto text-xs">
+                  Position {position}
+                </span>
+              ) : null}
+            </SelectItem>
+          );
+        })}
       </SelectContent>
     </Select>
   );
