@@ -133,8 +133,8 @@ export function SubmissionsTable({ slot }: { slot: Slot }) {
 
       {slot.status === "open" ? (
         <Typography variant="caption" as="p">
-          Approve and Flag become available once the slot closes and the final
-          check has run.
+          The final check runs on each team&apos;s latest lineup when the slot
+          closes.
         </Typography>
       ) : null}
     </section>

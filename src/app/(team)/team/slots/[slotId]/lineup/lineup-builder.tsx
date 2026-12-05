@@ -1,0 +1,265 @@
+"use client";
+
+import { CheckCircleIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
+
+import { BackLink } from "@/components/back-link";
+import { CheckResult } from "@/components/check-result";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
+import { SkeletonText } from "@/components/loading-skeleton";
+import { PageHeader } from "@/components/page-header";
+import { StatusBadge } from "@/components/status-badge";
+import { Typography } from "@/components/typography";
+import { Button } from "@/components/ui/button";
+import type { components } from "@/lib/api/schema";
+import {
+  useLineupCheck,
+  useLineupContext,
+  useSubmitLineup,
+  useTeamLineup,
+  useTeamSlots,
+} from "@/lib/api/team";
+import { formatDateTime } from "@/lib/dates";
+import type { Event } from "@/lib/events";
+import {
+  eventPositions,
+  withPick,
+  toEntries,
+  toPicks,
+  type LineupEntry,
+  type Pick,
+  type Picks,
+} from "@/lib/lineup";
+import { lineupStatus } from "@/lib/slots";
+
+import { EventPicks } from "./event-picks";
+
+type LineupContext = components["schemas"]["LineupContextResponse"];
+type Submitted = components["schemas"]["LineupSubmitResponse"];
+
+const backLink = <BackLink href="/team">Round slots</BackLink>;
+
+// The team builds its Tie Lineup for an open round slot: every position picked
+// from the Approved Team List, checked as it goes, and submitted once the
+// check passes. A lineup already submitted is the starting point for new versions.
+export function LineupBuilder({ slotId }: { slotId: string }) {
+  const slots = useTeamSlots();
+  const context = useLineupContext();
+  const slot = slots.data?.slots.find(({ id }) => id === slotId);
+  const current = useTeamLineup(slot?.lineup ? slotId : undefined);
+  const [submitted, setSubmitted] = useState<Submitted | null>(null);
+
+  const error = slots.error ?? context.error ?? current.error;
+  if (error) {
+    return (
+      <div className="space-y-6">
+        {backLink}
+        <ErrorState
+          message={error.message}
+          onRetry={() => {
+            slots.refetch();
+            context.refetch();
+            current.refetch();
+          }}
+        />
+      </div>
+    );
+  }
+  if (!slots.data || !context.data || (slot?.lineup && !current.data)) {
+    return <SkeletonText lines={8} />;
+  }
+  if (!slot) {
+    return (
+      <div className="space-y-6">
+        {backLink}
+        <EmptyState
+          title="This Round Slot is not open"
+          description="It may have closed, or its cut-off may have passed."
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {backLink}
+      <PageHeader
+        title="Tie Lineup"
+        description={`Round Slot ${slot.number}. ${
+          slot.closes_at
+            ? `Cut-off ${formatDateTime(slot.closes_at)}.`
+            : "No cut-off set yet."
+        }`}
+      />
+
+      {submitted ? (
+        <div className="border-success/30 bg-success-subtle flex gap-3 border p-4">
+          <CheckCircleIcon
+            aria-hidden
+            className="text-success mt-0.5 size-5 shrink-0"
+          />
+          <div className="space-y-1" role="status">
+            <Typography variant="h4" as="p">
+              Lineup submitted
+            </Typography>
+            <Typography variant="body-sm">
+              Version {submitted.version}, received{" "}
+              {formatDateTime(submitted.submitted_at)}.{" "}
+              {submitted.result.ok
+                ? "No issues found."
+                : "The final check found issues."}{" "}
+              You can change it until the cut-off.
+            </Typography>
+          </div>
+        </div>
+      ) : slot.lineup ? (
+        <div className="bg-card flex items-center justify-between gap-3 border p-4">
+          <div className="space-y-1">
+            <Typography variant="h4" as="p">
+              Your current lineup
+            </Typography>
+            <Typography variant="caption" as="p">
+              Version {slot.lineup.version}, submitted{" "}
+              {formatDateTime(slot.lineup.submitted_at)}. Submitting again
+              replaces it.
+            </Typography>
+          </div>
+          <StatusBadge status={lineupStatus(slot.lineup.status)} />
+        </div>
+      ) : null}
+
+      {/* Keyed by version, so the picks restart from each new submission. */}
+      <BuilderForm
+        key={current.data?.version ?? 0}
+        slotId={slot.id}
+        context={context.data}
+        initial={current.data?.entries ?? []}
+        onSubmitted={(result) => {
+          setSubmitted(result);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    </div>
+  );
+}
+
+function BuilderForm({
+  slotId,
+  context,
+  initial,
+  onSubmitted,
+}: {
+  slotId: string;
+  context: LineupContext;
+  initial: LineupEntry[];
+  onSubmitted: (result: Submitted) => void;
+}) {
+  const { tie_format, approved_list } = context;
+  const [picks, setPicks] = useState<Picks>(() => toPicks(initial));
+  const events = useMemo(() => eventPositions(tie_format), [tie_format]);
+  const entries = useMemo(
+    () => toEntries(picks, tie_format),
+    [picks, tie_format],
+  );
+  const total = events.reduce(
+    (sum, { positions }) => sum + positions.length,
+    0,
+  );
+
+  // Check once the team pauses, not on every pick.
+  const [checked, setChecked] = useState(entries);
+  useEffect(() => {
+    const timer = setTimeout(() => setChecked(entries), 400);
+    return () => clearTimeout(timer);
+  }, [entries]);
+  const check = useLineupCheck(checked);
+  const submit = useSubmitLineup();
+
+  const upToDate = checked === entries && !check.isFetching && !!check.data;
+  const complete = entries.length === total;
+  const ready = complete && upToDate && check.data?.ok === true;
+
+  function pick(
+    event: Event,
+    position: number,
+    field: keyof Pick,
+    playerId: string,
+  ) {
+    setPicks((prev) => withPick(prev, event, position, field, playerId));
+  }
+
+  return (
+    <>
+      {events.map(({ event, label, positions }) => (
+        <EventPicks
+          key={event}
+          event={event}
+          label={label}
+          positions={positions}
+          approved={approved_list}
+          picks={picks}
+          onPick={pick}
+        />
+      ))}
+
+      <section aria-labelledby="check" className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <Typography variant="h2" id="check">
+            Check
+          </Typography>
+          <Typography variant="caption">
+            {upToDate ? "Updates as you build" : "Checking…"}
+          </Typography>
+        </div>
+        {check.isError ? (
+          <p role="alert" className="text-danger text-sm">
+            We could not check the lineup.{" "}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => check.refetch()}
+            >
+              Try again
+            </button>
+          </p>
+        ) : check.data ? (
+          <CheckResult result={check.data} />
+        ) : (
+          <SkeletonText lines={2} />
+        )}
+      </section>
+
+      {/* The one action kept in reach. */}
+      <div className="bg-background sticky bottom-0 -mx-4 space-y-2 border-t px-4 py-3">
+        {submit.isError ? (
+          <p role="alert" className="text-danger text-sm">
+            {submit.error.message}
+          </p>
+        ) : null}
+        <Button
+          size="lg"
+          className="h-11 w-full"
+          disabled={!ready || submit.isPending}
+          onClick={() =>
+            submit.mutate(
+              { round_slot_id: slotId, entries },
+              { onSuccess: onSubmitted },
+            )
+          }
+        >
+          {submit.isPending ? "Submitting…" : "Submit lineup"}
+        </Button>
+        <Typography variant="caption" as="p" className="text-center">
+          {!complete
+            ? `Pick every position to submit: ${entries.length} of ${total} done.`
+            : !upToDate
+              ? "Checking…"
+              : check.data?.ok
+                ? "Ready to submit."
+                : "Fix the issues above to submit."}
+        </Typography>
+      </div>
+    </>
+  );
+}

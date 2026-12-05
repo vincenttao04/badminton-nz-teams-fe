@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -34,6 +39,7 @@ export function useActiveTournaments() {
   });
 }
 
+// Every slot in a tournament. Waits while the id is not yet known.
 export function useTournament(tournamentId: string) {
   return useQuery({
     queryKey: ["tournaments", tournamentId],
@@ -46,15 +52,17 @@ export function useTournament(tournamentId: string) {
   });
 }
 
-export function useDashboard(tournamentId: string) {
+export function useDashboard(tournamentId: string | undefined) {
   return useQuery({
     queryKey: ["tournaments", tournamentId, "dashboard"],
-    queryFn: () =>
-      unwrap(
-        api.GET("/v1/tournaments/{tournament_id}/dashboard", {
-          params: { path: { tournament_id: tournamentId } },
-        }),
-      ),
+    queryFn: tournamentId
+      ? () =>
+          unwrap(
+            api.GET("/v1/tournaments/{tournament_id}/dashboard", {
+              params: { path: { tournament_id: tournamentId } },
+            }),
+          )
+      : skipToken,
     refetchInterval: 30_000,
   });
 }
