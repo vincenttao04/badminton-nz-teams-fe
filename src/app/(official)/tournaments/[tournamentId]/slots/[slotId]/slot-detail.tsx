@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { SkeletonText } from "@/components/loading-skeleton";
 import { PageHeader } from "@/components/page-header";
+import { RefreshTimer } from "@/components/refresh-timer";
 import { StatusBadge } from "@/components/status-badge";
 import { isNotFound } from "@/lib/api/errors";
 import { useDashboard, useTournament } from "@/lib/api/tournaments";
@@ -87,6 +88,10 @@ export function SlotDetail({
         actions={
           slot.status === "open" ? (
             <>
+              <RefreshTimer
+                updatedAt={dashboard.dataUpdatedAt}
+                onRefresh={() => dashboard.refetch()}
+              />
               <ExtendCutOffDialog
                 tournamentId={tournamentId}
                 slotId={slot.id}

@@ -11,6 +11,14 @@ const displayParts = new Intl.DateTimeFormat("en-US", {
   timeZone: ZONE,
 });
 
+// Format a time with seconds for "last updated" timestamps.
+const clockParts = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+  timeZone: ZONE,
+});
+
 // The 24-hour parts a date and time input uses.
 const inputParts = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
@@ -38,6 +46,12 @@ export function formatDate(value: string | number) {
 export function formatTime(value: string | number) {
   const part = partsOf(displayParts, value);
   return `${part("hour")}:${part("minute")} ${part("dayPeriod")}`;
+}
+
+// Format a time to the second, e.g. "2:30:05 PM".
+export function formatClock(value: string | number) {
+  const part = partsOf(clockParts, value);
+  return `${part("hour")}:${part("minute")}:${part("second")} ${part("dayPeriod")}`;
 }
 
 // Format a date and time, e.g. "13 Nov 2026, 2:30 PM".

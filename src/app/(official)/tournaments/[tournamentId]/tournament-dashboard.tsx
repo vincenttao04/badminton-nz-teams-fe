@@ -4,6 +4,7 @@ import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { PageHeader } from "@/components/page-header";
+import { RefreshTimer } from "@/components/refresh-timer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isNotFound } from "@/lib/api/errors";
 import {
@@ -70,10 +71,18 @@ export function TournamentDashboard({
         title={name}
         description={`${description}.`}
         actions={
-          <OpenSlotDialog
-            tournamentId={tournamentId}
-            slotCount={slots.length}
-          />
+          <>
+            {current.some((slot) => slot.status === "open") ? (
+              <RefreshTimer
+                updatedAt={dashboard.dataUpdatedAt}
+                onRefresh={() => dashboard.refetch()}
+              />
+            ) : null}
+            <OpenSlotDialog
+              tournamentId={tournamentId}
+              slotCount={slots.length}
+            />
+          </>
         }
       />
       {slots.length === 0 ? (
