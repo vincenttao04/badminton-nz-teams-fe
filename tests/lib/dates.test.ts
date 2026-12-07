@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   endOfNzDay,
+  formatClock,
   formatDate,
   formatDateRange,
   formatDateTime,
@@ -38,6 +39,10 @@ describe("formatting", () => {
     expect(formatDuration(90 * 60_000)).toBe("1 h 30 min");
     expect(formatDuration(120 * 60_000)).toBe("2 h");
     expect(formatDuration(-5_000)).toBe("0 min");
+  });
+
+  it("shows a time to the second for last updated times", () => {
+    expect(formatClock("2026-11-13T01:30:05Z")).toBe("2:30:05 PM");
   });
 });
 

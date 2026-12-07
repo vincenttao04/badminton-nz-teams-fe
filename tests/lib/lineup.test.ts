@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import type { components } from "@/lib/api/schema";
 import type { Event } from "@/lib/events";
 import {
-  eventPlayers,
   eventPositions,
-  isComplete,
+  eventUnits,
   pickedInEvent,
+  sameEntries,
   toEntries,
   toPicks,
   withPick,
   type Picks,
+  type Unit,
 } from "@/lib/lineup";
-
-type ApprovedEntry = components["schemas"]["ApprovedEntryResponse"];
 
 const player = (id: string) => ({ id, member_id: id, full_name: id });
 
@@ -22,7 +20,7 @@ function unit(
   position: number,
   playerId: string,
   partnerId?: string,
-): ApprovedEntry {
+): Unit {
   return {
     event,
     position,
@@ -30,6 +28,13 @@ function unit(
     partner: partnerId ? player(partnerId) : null,
   };
 }
+
+// Men's Doubles pairs A & B, A & C and D & E, and one singles player.
+const ab = unit("mens_doubles", 1, "a", "b");
+const ac = unit("mens_doubles", 2, "a", "c");
+const de = unit("mens_doubles", 3, "d", "e");
+const x = unit("mens_singles", 1, "x");
+const approved = [de, x, ac, ab];
 
 describe("eventPositions", () => {
   it("lists each event's positions in tie order, skipping empty events", () => {
@@ -41,69 +46,54 @@ describe("eventPositions", () => {
   });
 });
 
-describe("eventPlayers", () => {
-  it("offers each of the event's players once, in list order", () => {
-    const approved = [
-      unit("mens_doubles", 2, "c", "a"),
-      unit("mens_doubles", 1, "a", "b"),
-      unit("mens_singles", 1, "x"),
-    ];
-    expect(eventPlayers(approved, "mens_doubles").map(({ id }) => id)).toEqual([
-      "a",
-      "b",
-      "c",
-    ]);
-  });
-});
-
-describe("isComplete", () => {
-  it("needs a player in singles and a pair in doubles", () => {
-    expect(isComplete("mens_singles", { player: "a" })).toBe(true);
-    expect(isComplete("mens_doubles", { player: "a" })).toBe(false);
-    expect(isComplete("mens_doubles", { player: "a", partner: "b" })).toBe(
-      true,
-    );
-    expect(isComplete("mens_singles", undefined)).toBe(false);
+describe("eventUnits", () => {
+  it("offers the event's units in Approved Team List order", () => {
+    expect(eventUnits(approved, "mens_doubles")).toEqual([ab, ac, de]);
   });
 });
 
 describe("withPick", () => {
-  it("moves a player already picked in the same event", () => {
+  it("moves a unit already picked in the same event", () => {
     let picks: Picks = {};
-    picks = withPick(picks, "mens_singles", 1, "player", "a");
-    picks = withPick(picks, "mens_singles", 2, "player", "a");
-    expect(picks["mens_singles:1"].player).toBeUndefined();
-    expect(picks["mens_singles:2"].player).toBe("a");
+    picks = withPick(picks, "mens_doubles", 1, ab);
+    picks = withPick(picks, "mens_doubles", 2, ab);
+    expect(picks).toEqual({ "mens_doubles:2": ab });
+  });
+
+  it("clears a position holding a pair that shares a player", () => {
+    let picks: Picks = {};
+    picks = withPick(picks, "mens_doubles", 1, ab);
+    picks = withPick(picks, "mens_doubles", 2, ac);
+    expect(picks).toEqual({ "mens_doubles:2": ac });
+  });
+
+  it("keeps positions with no player in common", () => {
+    let picks: Picks = {};
+    picks = withPick(picks, "mens_doubles", 1, ab);
+    picks = withPick(picks, "mens_doubles", 2, de);
+    expect(picks).toEqual({ "mens_doubles:1": ab, "mens_doubles:2": de });
   });
 
   it("leaves the same player in other events alone", () => {
-    let picks: Picks = {};
-    picks = withPick(picks, "mens_doubles", 1, "player", "a");
-    picks = withPick(picks, "mens_singles", 1, "player", "a");
-    expect(picks["mens_doubles:1"].player).toBe("a");
-    expect(picks["mens_singles:1"].player).toBe("a");
-  });
-
-  it("moves a partner to player within the same pair", () => {
-    let picks: Picks = {};
-    picks = withPick(picks, "mens_doubles", 1, "partner", "a");
-    picks = withPick(picks, "mens_doubles", 1, "player", "a");
-    expect(picks["mens_doubles:1"]).toEqual({ player: "a" });
+    const picks = withPick(
+      { "mens_singles:1": unit("mens_singles", 1, "a") },
+      "mens_doubles",
+      1,
+      ab,
+    );
+    expect(Object.keys(picks)).toEqual(["mens_singles:1", "mens_doubles:1"]);
   });
 
   it("does not change the picks it was given", () => {
-    const picks: Picks = { "mens_singles:1": { player: "a" } };
-    withPick(picks, "mens_singles", 2, "player", "a");
-    expect(picks).toEqual({ "mens_singles:1": { player: "a" } });
+    const picks: Picks = { "mens_doubles:1": ab };
+    withPick(picks, "mens_doubles", 2, ac);
+    expect(picks).toEqual({ "mens_doubles:1": ab });
   });
 });
 
 describe("pickedInEvent", () => {
   it("maps each player in the event to their position", () => {
-    const picks: Picks = {
-      "mens_doubles:2": { player: "a", partner: "b" },
-      "mens_singles:1": { player: "c" },
-    };
+    const picks: Picks = { "mens_doubles:2": ab, "mens_singles:1": x };
     expect([...pickedInEvent(picks, "mens_doubles")]).toEqual([
       ["a", 2],
       ["b", 2],
@@ -112,33 +102,62 @@ describe("pickedInEvent", () => {
 });
 
 describe("toEntries and toPicks", () => {
-  const tieFormat = { mens_singles: 2, mens_doubles: 1 };
+  const tieFormat = { mens_singles: 1, mens_doubles: 2 };
 
-  it("sends complete picks only, in tie order", () => {
-    const picks: Picks = {
-      "mens_doubles:1": { player: "c", partner: "d" },
-      "mens_singles:2": { player: "b" },
-      "mens_singles:1": { player: "a", partner: "stale" },
-    };
+  it("sends the picks in tie order, with no partner for singles", () => {
+    const picks: Picks = { "mens_doubles:1": ab, "mens_singles:1": x };
     expect(toEntries(picks, tieFormat)).toEqual([
-      { event: "mens_singles", position: 1, player_id: "a", partner_id: null },
-      { event: "mens_singles", position: 2, player_id: "b", partner_id: null },
-      { event: "mens_doubles", position: 1, player_id: "c", partner_id: "d" },
+      { event: "mens_singles", position: 1, player_id: "x", partner_id: null },
+      { event: "mens_doubles", position: 1, player_id: "a", partner_id: "b" },
     ]);
   });
 
-  it("leaves out a pair missing its partner", () => {
-    const picks: Picks = { "mens_doubles:1": { player: "c" } };
-    expect(toEntries(picks, tieFormat)).toEqual([]);
+  it("rebuilds the picks from a submitted lineup, whichever way a pair is listed", () => {
+    const entries = [
+      {
+        event: "mens_doubles" as const,
+        position: 2,
+        player_id: "b",
+        partner_id: "a",
+      },
+    ];
+    expect(toPicks(entries, approved)).toEqual({ "mens_doubles:2": ab });
   });
 
-  it("rebuilds the picks from a submitted lineup", () => {
-    const picks: Picks = {
-      "mens_singles:1": { player: "a" },
-      "mens_doubles:1": { player: "c", partner: "d" },
-    };
-    expect(toEntries(toPicks(toEntries(picks, tieFormat)), tieFormat)).toEqual(
-      toEntries(picks, tieFormat),
-    );
+  it("leaves a match that is not on the Approved Team List to pick again", () => {
+    const entries = [
+      {
+        event: "mens_doubles" as const,
+        position: 1,
+        player_id: "b",
+        partner_id: "c",
+      },
+    ];
+    expect(toPicks(entries, approved)).toEqual({});
+  });
+});
+
+describe("sameEntries", () => {
+  const singles = {
+    event: "mens_singles" as const,
+    position: 1,
+    player_id: "x",
+  };
+  const pair = {
+    event: "mens_doubles" as const,
+    position: 1,
+    player_id: "a",
+    partner_id: "b",
+  };
+
+  it("treats the same matches in another order as unchanged", () => {
+    const flipped = { ...pair, player_id: "b", partner_id: "a" };
+    expect(sameEntries([singles, pair], [flipped, singles])).toBe(true);
+  });
+
+  it("notices a different player or position", () => {
+    expect(sameEntries([pair], [{ ...pair, partner_id: "c" }])).toBe(false);
+    expect(sameEntries([pair], [{ ...pair, position: 2 }])).toBe(false);
+    expect(sameEntries([singles, pair], [pair])).toBe(false);
   });
 });

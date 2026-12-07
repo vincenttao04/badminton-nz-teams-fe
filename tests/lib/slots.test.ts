@@ -7,6 +7,7 @@ import {
   reviewSummary,
   slotName,
   slotWindow,
+  splitSlots,
   submissionStatus,
   type SubmissionSummary,
 } from "@/lib/slots";
@@ -102,5 +103,27 @@ describe("admittedTeamIds", () => {
 
   it("sends the chosen teams otherwise", () => {
     expect(admittedTeamIds(new Set(["a"]), 2)).toEqual(["a"]);
+  });
+});
+
+describe("splitSlots", () => {
+  const slot = (id: string, status: "open" | "closed") => ({ id, status });
+
+  it("shows every open slot and lists the rest as closed, latest first", () => {
+    const slots = [slot("1", "closed"), slot("2", "closed"), slot("3", "open")];
+    const { current, closed } = splitSlots(slots);
+    expect(current.map(({ id }) => id)).toEqual(["3"]);
+    expect(closed.map(({ id }) => id)).toEqual(["2", "1"]);
+  });
+
+  it("shows the most recent slot when none is open, and lists it only once", () => {
+    const slots = [slot("1", "closed"), slot("2", "closed")];
+    const { current, closed } = splitSlots(slots);
+    expect(current.map(({ id }) => id)).toEqual(["2"]);
+    expect(closed.map(({ id }) => id)).toEqual(["1"]);
+  });
+
+  it("shows nothing for a tournament with no slots", () => {
+    expect(splitSlots([])).toEqual({ current: [], closed: [] });
   });
 });
