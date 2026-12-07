@@ -134,7 +134,7 @@ export function SlotDetail({
           ) : (
             <ReopenSlotDialog
               tournamentId={tournamentId}
-              slotId={slot.id}
+              slot={slot}
               name={name}
             />
           )

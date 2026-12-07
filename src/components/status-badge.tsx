@@ -4,11 +4,12 @@ import {
   CheckCircleIcon,
   CircleDashedIcon,
   FlagIcon,
+  HourglassIcon,
   LockIcon,
   LockOpenIcon,
   PaperPlaneTiltIcon,
   PencilSimpleIcon,
-  HourglassIcon,
+  ProhibitIcon,
 } from "@phosphor-icons/react";
 
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ const statusConfig = {
   superseded: { label: "Superseded", tone: "neutral", Icon: CircleDashedIcon },
   draft: { label: "Draft", tone: "neutral", Icon: PencilSimpleIcon },
   outstanding: { label: "Not submitted", tone: "neutral", Icon: HourglassIcon },
+  not_admitted: { label: "Not admitted", tone: "neutral", Icon: ProhibitIcon },
 } as const;
 
 export type Status = keyof typeof statusConfig;

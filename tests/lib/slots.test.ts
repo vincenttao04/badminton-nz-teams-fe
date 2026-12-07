@@ -8,6 +8,8 @@ import {
   slotName,
   slotWindow,
   splitSlots,
+  splitTeams,
+  teamChoices,
   submissionStatus,
   type SubmissionSummary,
 } from "@/lib/slots";
@@ -96,6 +98,15 @@ describe("countSubmissions and reviewSummary", () => {
       "No lineups",
     );
   });
+
+  it("counts admitted teams only", () => {
+    const counts = countSubmissions([
+      submission(null),
+      submission("submitted", false),
+      submission(null, false),
+    ]);
+    expect(counts).toEqual({ total: 1, submitted: 0, approved: 0, flagged: 0 });
+  });
 });
 
 describe("admittedTeamIds", () => {
@@ -127,5 +138,30 @@ describe("splitSlots", () => {
 
   it("shows nothing for a tournament with no slots", () => {
     expect(splitSlots([])).toEqual({ current: [], closed: [] });
+  });
+});
+
+describe("splitTeams", () => {
+  it("keeps a team taken off the slot with its lineup, and lists the rest apart", () => {
+    const admitted = submission(null);
+    const takenOff = submission("submitted", false);
+    const other = submission(null, false);
+    const { inSlot, notInSlot } = splitTeams([admitted, takenOff, other]);
+    expect(inSlot).toEqual([admitted, takenOff]);
+    expect(notInSlot).toEqual([other]);
+  });
+});
+
+describe("teamChoices", () => {
+  it("offers every team, with the admitted ones and those with a lineup", () => {
+    const admitted = submission("submitted");
+    const other = submission(null, false);
+    const choices = teamChoices([admitted, other]);
+    expect(choices.teams.map(({ id }) => id)).toEqual([
+      admitted.team_id,
+      other.team_id,
+    ]);
+    expect([...choices.admitted]).toEqual([admitted.team_id]);
+    expect([...choices.submitted]).toEqual([admitted.team_id]);
   });
 });

@@ -7,13 +7,19 @@ import { Typography } from "@/components/typography";
 import { buttonVariants } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 import { formatDuration, formatTime } from "@/lib/dates";
-import { countSubmissions, slotWindow, submissionStatus } from "@/lib/slots";
+import {
+  countSubmissions,
+  slotWindow,
+  splitTeams,
+  submissionStatus,
+} from "@/lib/slots";
 import { useNow } from "@/lib/use-now";
 
 type Slot = components["schemas"]["DashboardSlot"] & { name: string };
 
-// The current slot in detail: how many teams have submitted, time left to
-// the cut-off while it is open, and each admitted team's latest submission.
+// The current slot in detail: its description and window, how many admitted
+// teams have submitted, the time left to the cut-off while it is open, and the
+// latest submission of each team in the slot.
 export function CurrentSlot({
   tournamentId,
   slot,
@@ -23,6 +29,7 @@ export function CurrentSlot({
 }) {
   const now = useNow();
   const counts = countSubmissions(slot.submissions);
+  const { inSlot } = splitTeams(slot.submissions);
   const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
   const timeLeft =
     slot.status === "open" && closesAt && now !== null && closesAt > now
@@ -87,7 +94,10 @@ export function CurrentSlot({
               <Typography variant="body-sm" as="span">
                 {submission.team_name}
               </Typography>
-              <span className="flex items-center gap-3">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {submission.admitted ? null : (
+                  <StatusBadge status="not_admitted" />
+                )}
                 <StatusBadge status={submissionStatus(submission)} />
                 {submission.submitted_at ? (
                   <Typography variant="caption">

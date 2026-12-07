@@ -32,7 +32,7 @@ export function CloseSlotDialog({
   const [open, setOpen] = useState(false);
   const update = useUpdateSlot(tournamentId, slot.id);
   const outstanding = slot.submissions
-    .filter((submission) => !submission.submitted)
+    .filter((submission) => submission.admitted && !submission.submitted)
     .map((submission) => submission.team_name);
 
   return (
