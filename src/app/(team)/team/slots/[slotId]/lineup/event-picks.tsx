@@ -8,25 +8,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { components } from "@/lib/api/schema";
 import type { Event } from "@/lib/events";
 import {
-  eventPlayers,
-  isComplete,
-  isDoubles,
+  eventUnits,
   pickedInEvent,
   pickKey,
-  type Pick,
+  unitPlayers,
   type Picks,
-  type Player,
+  type Unit,
 } from "@/lib/lineup";
 
-import { TeamListDialog } from "./team-list-dialog";
-
-type ApprovedEntry = components["schemas"]["ApprovedEntryResponse"];
-
-// Shows player selections for each position in an event, using the Approved
-// Team List. Doubles partners are selected separately.
+// One event's positions, each picked from the event's Approved Team List: a
+// player in singles, a pair in doubles.
+// Every unit is always offered, and each player already picked elsewhere in
+// the event is tagged with their position.
 export function EventPicks({
   event,
   label,
@@ -38,20 +33,15 @@ export function EventPicks({
   event: Event;
   label: string;
   positions: number[];
-  approved: ApprovedEntry[];
+  approved: Unit[];
   picks: Picks;
-  onPick: (
-    event: Event,
-    position: number,
-    field: keyof Pick,
-    playerId: string,
-  ) => void;
+  onPick: (event: Event, position: number, unit: Unit) => void;
 }) {
-  const players = eventPlayers(approved, event);
-  const done = positions.filter((position) =>
-    isComplete(event, picks[pickKey(event, position)]),
-  ).length;
+  const units = eventUnits(approved, event);
   const picked = pickedInEvent(picks, event);
+  const done = positions.filter(
+    (position) => picks[pickKey(event, position)],
+  ).length;
   const headingId = `event-${event}`;
 
   return (
@@ -66,95 +56,91 @@ export function EventPicks({
         <Typography variant="caption" className="ml-auto tabular-nums">
           {done} of {positions.length}
         </Typography>
-        <TeamListDialog
-          event={event}
-          label={label}
-          approved={approved}
-          picks={picks}
-        />
       </div>
 
-      {positions.map((position) => {
-        const pick = picks[pickKey(event, position)] ?? {};
-        return (
-          <div key={position} className="flex items-start gap-3">
-            <span className="text-muted-foreground w-4 pt-3 text-sm font-medium tabular-nums">
-              {position}
-            </span>
-            <div className="flex flex-1 flex-col gap-2">
-              <PlayerSelect
-                label={`${label} position ${position}, player`}
-                placeholder="Choose player"
-                players={players}
-                value={pick.player}
-                picked={picked}
-                onChange={(id) => onPick(event, position, "player", id)}
-              />
-              {isDoubles(event) ? (
-                <PlayerSelect
-                  label={`${label} position ${position}, partner`}
-                  placeholder="Choose partner"
-                  players={players}
-                  value={pick.partner}
-                  picked={picked}
-                  onChange={(id) => onPick(event, position, "partner", id)}
-                />
-              ) : null}
-            </div>
-          </div>
-        );
-      })}
+      {positions.map((position) => (
+        <div key={position} className="flex items-start gap-3">
+          <span className="text-muted-foreground w-4 pt-3 text-sm font-medium tabular-nums">
+            {position}
+          </span>
+          <UnitSelect
+            label={`${label} position ${position}`}
+            position={position}
+            units={units}
+            value={picks[pickKey(event, position)]}
+            picked={picked}
+            onChange={(unit) => onPick(event, position, unit)}
+          />
+        </div>
+      ))}
     </section>
   );
 }
 
-function PlayerSelect({
+// A unit is identified by its place on the event's Approved Team List.
+function UnitSelect({
   label,
-  placeholder,
-  players,
+  position,
+  units,
   value,
   picked,
   onChange,
 }: {
   label: string;
-  placeholder: string;
-  players: Player[];
-  value: string | undefined;
+  position: number;
+  units: Unit[];
+  value: Unit | undefined;
   picked: ReadonlyMap<string, number>;
-  onChange: (playerId: string) => void;
+  onChange: (unit: Unit) => void;
 }) {
+  const items = units.map((unit) => ({
+    value: String(unit.position),
+    label: unitPlayers(unit)
+      .map(({ full_name }) => full_name)
+      .join(" & "),
+  }));
+
   return (
     <Select
-      value={value ?? null}
+      value={value ? String(value.position) : null}
       onValueChange={(id) => {
-        if (id) onChange(id);
+        const unit = units.find((unit) => String(unit.position) === id);
+        if (unit) onChange(unit);
       }}
-      items={players.map((player) => ({
-        value: player.id,
-        label: player.full_name,
-      }))}
+      items={items}
     >
-      <SelectTrigger aria-label={label} className="h-11 w-full text-sm">
-        <SelectValue placeholder={placeholder} />
+      <SelectTrigger
+        aria-label={label}
+        className="h-auto min-h-11 w-full text-sm whitespace-normal *:data-[slot=select-value]:line-clamp-none"
+      >
+        <SelectValue
+          placeholder={units[0]?.partner ? "Choose pair" : "Choose player"}
+        />
       </SelectTrigger>
       <SelectContent>
-        {players.map((player) => {
-          const position = picked.get(player.id);
-          return (
-            <SelectItem
-              key={player.id}
-              value={player.id}
-              className="min-h-11 text-sm"
-            >
-              {player.full_name}
-              {position !== undefined && player.id !== value ? (
-                <span className="text-muted-foreground ml-auto text-xs">
-                  Position {position}
-                </span>
-              ) : null}
-            </SelectItem>
-          );
-        })}
+        {units.map((unit) => (
+          <SelectItem
+            key={unit.position}
+            value={String(unit.position)}
+            className="min-h-11 border-b py-2.5 text-sm last:border-b-0"
+          >
+            <span className="grid flex-1 grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 whitespace-normal">
+              {unitPlayers(unit).map((player) => {
+                const at = picked.get(player.id);
+                return (
+                  <span key={player.id} className="contents">
+                    <span>{player.full_name}</span>
+                    <span className="text-muted-foreground self-center text-xs">
+                      {at !== undefined && at !== position
+                        ? `Position ${at}`
+                        : ""}
+                    </span>
+                  </span>
+                );
+              })}
+            </span>
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );

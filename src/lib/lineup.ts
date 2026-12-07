@@ -1,25 +1,31 @@
 import type { components } from "@/lib/api/schema";
 import { EVENTS, type Event } from "@/lib/events";
 
-type ApprovedEntry = components["schemas"]["ApprovedEntryResponse"];
-export type Player = ApprovedEntry["player"];
+// An approved player (singles) or pair (doubles) from the Approved Team List.
+export type Unit = components["schemas"]["ApprovedEntryResponse"];
+export type Player = Unit["player"];
 export type LineupEntry = components["schemas"]["LineupEntryInput"];
 export type TieFormat = Record<string, number>;
 
-// What a team has picked for one position: the player and partner.
-// Picks are keyed by event and position.
-export type Pick = { player?: string; partner?: string };
-export type Picks = Record<string, Pick>;
+// The unit picked for each position, keyed by event and position.
+export type Picks = Record<string, Unit>;
 
 export function pickKey(event: Event, position: number) {
   return `${event}:${position}`;
 }
 
-export function isDoubles(event: Event) {
-  return !event.endsWith("_singles");
+// The player, and the partner in a doubles event.
+export function unitPlayers(unit: Unit) {
+  return unit.partner ? [unit.player, unit.partner] : [unit.player];
 }
 
-// Positions to fill in each event, in tie order, skipping events with no matches.
+// The same players whichever is listed first, e.g. "a+b" for a pair.
+function playersKey(ids: (string | null | undefined)[]) {
+  return ids.filter(Boolean).sort().join("+");
+}
+
+// The positions to fill in each event, in tie order, skipping events with no
+// matches.
 export function eventPositions(tieFormat: TieFormat) {
   return EVENTS.map(({ key, label }) => ({
     event: key,
@@ -28,85 +34,90 @@ export function eventPositions(tieFormat: TieFormat) {
   })).filter(({ positions }) => positions.length > 0);
 }
 
-// The players an event's Approved Team List offers, in its order.
-export function eventPlayers(approved: ApprovedEntry[], event: Event) {
-  const players = new Map<string, Player>();
-  approved
-    .filter((entry) => entry.event === event)
-    .sort((a, b) => a.position - b.position)
-    .forEach(({ player, partner }) => {
-      for (const p of [player, partner]) {
-        if (p && !players.has(p.id)) players.set(p.id, p);
-      }
-    });
-  return [...players.values()];
-}
-
-// Whether a position is filled correctly: a player, plus a partner in
-// doubles.
-export function isComplete(event: Event, pick: Pick | undefined) {
-  return Boolean(pick?.player && (!isDoubles(event) || pick.partner));
+// An event's approved units, in Approved Team List order.
+export function eventUnits(approved: Unit[], event: Event) {
+  return approved
+    .filter((unit) => unit.event === event)
+    .sort((a, b) => a.position - b.position);
 }
 
 // Where each player is picked in an event: player id to position.
 export function pickedInEvent(picks: Picks, event: Event) {
   const picked = new Map<string, number>();
-  for (const [key, pick] of Object.entries(picks)) {
+  for (const [key, unit] of Object.entries(picks)) {
     const [pickEvent, position] = key.split(":");
     if (pickEvent !== event) continue;
-    if (pick.player) picked.set(pick.player, Number(position));
-    if (pick.partner) picked.set(pick.partner, Number(position));
+    for (const player of unitPlayers(unit)) {
+      picked.set(player.id, Number(position));
+    }
   }
   return picked;
 }
 
-// Assigns a player to a position, removing them from any other position
-// in the same event to prevent duplicate selections.
+// Picks a unit for a position. Any other position in the event holding one of
+// its players is cleared, so no one plays twice in an event.
 export function withPick(
   picks: Picks,
   event: Event,
   position: number,
-  field: keyof Pick,
-  playerId: string,
+  unit: Unit,
 ): Picks {
+  const ids = new Set(unitPlayers(unit).map(({ id }) => id));
   const next: Picks = {};
   for (const [key, pick] of Object.entries(picks)) {
-    next[key] = key.startsWith(`${event}:`)
-      ? {
-          player: pick.player === playerId ? undefined : pick.player,
-          partner: pick.partner === playerId ? undefined : pick.partner,
-        }
-      : pick;
+    const clash =
+      key.startsWith(`${event}:`) &&
+      unitPlayers(pick).some(({ id }) => ids.has(id));
+    if (!clash) next[key] = pick;
   }
-  const key = pickKey(event, position);
-  next[key] = { ...next[key], [field]: playerId };
+  next[pickKey(event, position)] = unit;
   return next;
 }
 
-// The complete picks as lineup entries for the API, in tie order.
+// The picks as lineup entries for the API, in tie order.
 export function toEntries(picks: Picks, tieFormat: TieFormat): LineupEntry[] {
   return eventPositions(tieFormat).flatMap(({ event, positions }) =>
     positions.flatMap((position) => {
-      const pick = picks[pickKey(event, position)];
-      if (!pick?.player || !isComplete(event, pick)) return [];
+      const unit = picks[pickKey(event, position)];
+      if (!unit) return [];
       return [
         {
           event,
           position,
-          player_id: pick.player,
-          partner_id: isDoubles(event) ? (pick.partner ?? null) : null,
+          player_id: unit.player.id,
+          partner_id: unit.partner?.id ?? null,
         },
       ];
     }),
   );
 }
 
-// Picks from a submitted lineup, so the builder starts from it.
-export function toPicks(entries: LineupEntry[]): Picks {
-  return Object.fromEntries(
-    entries.map((entry) => [
-      pickKey(entry.event, entry.position),
-      { player: entry.player_id, partner: entry.partner_id ?? undefined },
-    ]),
-  );
+// Picks from a submitted lineup, so the builder starts from it. A match whose
+// player or pair is not on the Approved Team List is left to pick again.
+export function toPicks(entries: LineupEntry[], approved: Unit[]): Picks {
+  const picks: Picks = {};
+  for (const entry of entries) {
+    const players = playersKey([entry.player_id, entry.partner_id]);
+    const unit = approved.find(
+      (unit) =>
+        unit.event === entry.event &&
+        playersKey(unitPlayers(unit).map(({ id }) => id)) === players,
+    );
+    if (unit) picks[pickKey(entry.event, entry.position)] = unit;
+  }
+  return picks;
+}
+
+// Whether two lineups have the same matches, in any order and whichever player
+// of a pair is listed first.
+export function sameEntries(a: LineupEntry[], b: LineupEntry[]) {
+  const matches = (entries: LineupEntry[]) =>
+    entries
+      .map(
+        (entry) =>
+          `${entry.event}:${entry.position}:${playersKey([entry.player_id, entry.partner_id])}`,
+      )
+      .sort()
+      .join(",");
+  return matches(a) === matches(b);
 }
