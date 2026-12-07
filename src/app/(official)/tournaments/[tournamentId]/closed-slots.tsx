@@ -66,7 +66,6 @@ export function ClosedSlots({
                     <Typography variant="caption">{row.description}</Typography>
                   ) : null}
                 </TableCell>
-                <TableCell className="font-medium">{row.name}</TableCell>
                 <TableCell>{row.cutOff}</TableCell>
                 <TableCell className="tabular-nums">{row.submitted}</TableCell>
                 <TableCell>{row.review}</TableCell>

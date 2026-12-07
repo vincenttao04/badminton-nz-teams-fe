@@ -84,9 +84,9 @@ export function CurrentSlot({
         ) : null}
       </div>
 
-      {slot.submissions.length > 0 ? (
+      {inSlot.length > 0 ? (
         <ul className="divide-y border-t">
-          {slot.submissions.map((submission) => (
+          {inSlot.map((submission) => (
             <li
               key={submission.team_id}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2"

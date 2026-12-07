@@ -69,7 +69,7 @@ export function ExtendCutOffDialog({
   );
 }
 
-// Reopens a closed slot Admitted teams are chosen in the same step.
+// Reopens a closed slot. Admitted teams are chosen in the same step.
 export function ReopenSlotDialog({
   tournamentId,
   slot,
