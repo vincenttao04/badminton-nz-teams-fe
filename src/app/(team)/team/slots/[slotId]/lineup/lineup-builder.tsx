@@ -87,11 +87,18 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
       {backLink}
       <PageHeader
         title="Tie Lineup"
-        description={`Round Slot ${slot.number}. ${
-          slot.closes_at
-            ? `Cut-off ${formatDateTime(slot.closes_at)}.`
-            : "No cut-off set yet."
-        }`}
+        description={
+          <>
+            {slot.description ? (
+              <span className="text-foreground block">{slot.description}</span>
+            ) : null}
+            {`Round Slot ${slot.number}. ${
+              slot.closes_at
+                ? `Cut-off ${formatDateTime(slot.closes_at)}.`
+                : "No cut-off set yet."
+            }`}
+          </>
+        }
       />
 
       {submitted ? (

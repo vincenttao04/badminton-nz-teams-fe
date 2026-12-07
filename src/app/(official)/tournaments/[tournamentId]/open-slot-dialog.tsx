@@ -105,6 +105,7 @@ function OpenSlotForm({
     setFormError(null);
     openSlot.mutate(
       {
+        description: String(form.get("description")).trim() || null,
         opens_at: fromNzInput(opens),
         closes_at: closes ? fromNzInput(closes) : null,
         team_ids: admittedTeamIds(selected, teams.length),
@@ -134,6 +135,19 @@ function OpenSlotForm({
             Optional. You can set or extend it later.
           </Typography>
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="description">Description</Label>
+        <Input
+          id="description"
+          name="description"
+          maxLength={100}
+          placeholder="For example, Semi-finals"
+        />
+        <Typography variant="caption" as="p">
+          Optional. One line on what the slot is for, shown to teams.
+        </Typography>
       </div>
 
       <fieldset className="space-y-2">

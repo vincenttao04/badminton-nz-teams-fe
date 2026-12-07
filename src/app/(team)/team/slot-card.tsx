@@ -13,8 +13,9 @@ import { useNow } from "@/lib/use-now";
 
 type TeamSlot = components["schemas"]["TeamSlotResponse"];
 
-// A slot the team can submit to now: its cut-off and time left, where the
-// team's Tie Lineup stands, and the button to build or update it.
+// A slot the team can submit to now: what it is for, its cut-off and time
+// left, where the team's Tie Lineup stands, and the button to build or update
+// it.
 export function SlotCard({ slot }: { slot: TeamSlot }) {
   const now = useNow();
   const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
@@ -26,9 +27,14 @@ export function SlotCard({ slot }: { slot: TeamSlot }) {
       className="bg-card space-y-4 border p-4 md:p-6"
     >
       <div className="flex items-start justify-between gap-3">
-        <Typography variant="h2" id={headingId}>
-          Round Slot {slot.number}
-        </Typography>
+        <div className="space-y-1">
+          <Typography variant="h2" id={headingId}>
+            Round Slot {slot.number}
+          </Typography>
+          {slot.description ? (
+            <Typography variant="body-sm">{slot.description}</Typography>
+          ) : null}
+        </div>
         <StatusBadge status="open" />
       </div>
 

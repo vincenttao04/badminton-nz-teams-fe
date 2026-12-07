@@ -60,6 +60,12 @@ export function ClosedSlots({
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.id}>
+                <TableCell>
+                  <span className="block font-medium">{row.name}</span>
+                  {row.description ? (
+                    <Typography variant="caption">{row.description}</Typography>
+                  ) : null}
+                </TableCell>
                 <TableCell className="font-medium">{row.name}</TableCell>
                 <TableCell>{row.cutOff}</TableCell>
                 <TableCell className="tabular-nums">{row.submitted}</TableCell>
@@ -86,6 +92,11 @@ export function ClosedSlots({
                 <Typography variant="h4" as="span" className="block">
                   {row.name}
                 </Typography>
+                {row.description ? (
+                  <Typography variant="body-sm" as="span" className="block">
+                    {row.description}
+                  </Typography>
+                ) : null}
                 <Typography variant="caption" className="block">
                   Cut-off {row.cutOff}. {row.submitted} submitted.
                 </Typography>

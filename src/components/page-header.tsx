@@ -15,7 +15,7 @@ export function PageHeader({
 }: {
   title: string;
   badge?: ReactNode;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
 }) {
   return (

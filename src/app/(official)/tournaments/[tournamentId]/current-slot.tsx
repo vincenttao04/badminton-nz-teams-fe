@@ -43,6 +43,9 @@ export function CurrentSlot({
             </Typography>
             <StatusBadge status={slot.status} />
           </div>
+          {slot.description ? (
+            <Typography variant="body-sm">{slot.description}</Typography>
+          ) : null}
           <Typography variant="body-sm" className="text-muted-foreground">
             {slotWindow(slot, now)}
           </Typography>

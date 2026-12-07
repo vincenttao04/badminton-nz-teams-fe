@@ -14,11 +14,13 @@ import {
 
 function submission(
   lineup_status: SubmissionSummary["lineup_status"],
+  admitted = true,
 ): SubmissionSummary {
   const submitted = lineup_status !== null;
   return {
     team_id: crypto.randomUUID(),
     team_name: "Team",
+    admitted,
     submitted,
     lineup_id: submitted ? crypto.randomUUID() : null,
     version: submitted ? 1 : null,

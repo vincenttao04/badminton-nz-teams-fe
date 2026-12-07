@@ -16,6 +16,7 @@ import { useNow } from "@/lib/use-now";
 import { CloseSlotDialog } from "./close-slot-dialog";
 import { ExtendCutOffDialog, ReopenSlotDialog } from "./cut-off-dialogs";
 import { DeleteSlotDialog } from "./delete-slot-dialog";
+import { DescriptionDialog } from "./description-dialog";
 import { ManageTeamsDialog } from "./manage-teams-dialog";
 import { SubmissionsTable } from "./submissions-table";
 
@@ -84,7 +85,14 @@ export function SlotDetail({
       <PageHeader
         title={name}
         badge={<StatusBadge status={slot.status} />}
-        description={`${slotWindow(slot, now)}${countdown}`}
+        description={
+          <>
+            {slot.description ? (
+              <span className="text-foreground block">{slot.description}</span>
+            ) : null}
+            {`${slotWindow(slot, now)}${countdown}`}
+          </>
+        }
         actions={
           slot.status === "open" ? (
             <>
@@ -102,6 +110,12 @@ export function SlotDetail({
                 tournamentId={tournamentId}
                 slot={slot}
                 name={name}
+              />
+              <DescriptionDialog
+                tournamentId={tournamentId}
+                slotId={slot.id}
+                name={name}
+                description={slot.description}
               />
               {upcoming ? (
                 <DeleteSlotDialog

@@ -534,6 +534,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Description */
+            description: string | null;
             status: components["schemas"]["RoundSlotStatus"];
             /**
              * Opens At
@@ -775,6 +777,8 @@ export interface components {
         Severity: "block" | "flag";
         /** SlotOpen */
         SlotOpen: {
+            /** Description */
+            description?: string | null;
             /** Opens At */
             opens_at?: string | null;
             /** Closes At */
@@ -794,6 +798,8 @@ export interface components {
              * Format: uuid
              */
             tournament_id: string;
+            /** Description */
+            description: string | null;
             status: components["schemas"]["RoundSlotStatus"];
             /**
              * Opens At
@@ -843,6 +849,8 @@ export interface components {
         };
         /** SlotUpdate */
         SlotUpdate: {
+            /** Description */
+            description?: string | null;
             /** Status */
             status?: "closed" | null;
             /** Closes At */
@@ -859,6 +867,8 @@ export interface components {
             team_id: string;
             /** Team Name */
             team_name: string;
+            /** Admitted */
+            admitted: boolean;
             /** Submitted */
             submitted: boolean;
             /** Lineup Id */
@@ -921,6 +931,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Description */
+            description: string | null;
             /** Number */
             number: number;
             /**
