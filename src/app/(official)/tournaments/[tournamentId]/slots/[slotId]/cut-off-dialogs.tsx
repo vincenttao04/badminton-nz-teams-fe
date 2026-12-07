@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 
+import { TeamPicker } from "@/components/team-picker";
 import { Typography } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,8 +17,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { components } from "@/lib/api/schema";
 import { useUpdateSlot } from "@/lib/api/slots";
 import { formatDateTime, fromNzInput, toNzInput } from "@/lib/dates";
+import { admittedTeamIds, teamChoices } from "@/lib/slots";
+
+type Slot = components["schemas"]["DashboardSlot"];
+type TeamChoices = ReturnType<typeof teamChoices>;
 
 const QUICK_ADD_MINUTES = [10, 15, 30];
 
@@ -54,7 +60,6 @@ export function ExtendCutOffDialog({
           tournamentId={tournamentId}
           slotId={slotId}
           cutOff={cutOff}
-          reopen={false}
           submitLabel={title}
           note="Applies to every admitted team straight away."
           onDone={() => setOpen(false)}
@@ -64,14 +69,14 @@ export function ExtendCutOffDialog({
   );
 }
 
-// Reopens a closed slot until a new cut-off.
+// Reopens a closed slot. Admitted teams are chosen in the same step.
 export function ReopenSlotDialog({
   tournamentId,
-  slotId,
+  slot,
   name,
 }: {
   tournamentId: string;
-  slotId: string;
+  slot: Slot;
   name: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -80,21 +85,21 @@ export function ReopenSlotDialog({
       <DialogTrigger render={<Button variant="outline" />}>
         Reopen
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Reopen {name}</DialogTitle>
           <DialogDescription>
-            Admitted teams can submit again until the new cut-off. A new
+            The teams you admit can submit again until the new cut-off. A new
             submission replaces that team&apos;s earlier lineup.
           </DialogDescription>
         </DialogHeader>
         <CutOffForm
           tournamentId={tournamentId}
-          slotId={slotId}
+          slotId={slot.id}
           cutOff={null}
-          reopen
           submitLabel="Reopen slot"
-          note="Close the slot again when the late teams have submitted."
+          note="The slot closes again at the new cut-off."
+          choices={teamChoices(slot.submissions)}
           onDone={() => setOpen(false)}
         />
       </DialogContent>
@@ -103,22 +108,23 @@ export function ReopenSlotDialog({
 }
 
 // A new cut-off, typed or picked with quick adds. The quick adds count from
-// the current cut-off, or from now if there is none or it has passed.
+// the current cut-off, or from now if there is none or it has passed. With
+// team choices, the admitted teams are saved with it.
 function CutOffForm({
   tournamentId,
   slotId,
   cutOff,
-  reopen,
   submitLabel,
   note,
+  choices,
   onDone,
 }: {
   tournamentId: string;
   slotId: string;
   cutOff: string | null;
-  reopen: boolean;
   submitLabel: string;
   note: string;
+  choices?: TeamChoices;
   onDone: () => void;
 }) {
   const update = useUpdateSlot(tournamentId, slotId);
@@ -126,6 +132,9 @@ function CutOffForm({
     Math.max(cutOff ? Date.parse(cutOff) : 0, Date.now()),
   );
   const [value, setValue] = useState(() => toNzInput(base + 15 * 60_000));
+  const [selected, setSelected] = useState<ReadonlySet<string>>(
+    () => choices?.admitted ?? new Set(),
+  );
   const [formError, setFormError] = useState<string | null>(null);
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -135,10 +144,17 @@ function CutOffForm({
       setFormError("The new cut-off must be in the future.");
       return;
     }
+    if (choices && selected.size === 0) {
+      setFormError("Admit at least one team.");
+      return;
+    }
     setFormError(null);
     update.mutate(
-      reopen
-        ? { status: "open", closes_at: closesAt }
+      choices
+        ? {
+            closes_at: closesAt,
+            team_ids: admittedTeamIds(selected, choices.teams.length),
+          }
         : { closes_at: closesAt },
       { onSuccess: onDone },
     );
@@ -176,6 +192,21 @@ function CutOffForm({
           {note}
         </Typography>
       </div>
+      {choices ? (
+        <fieldset className="space-y-2">
+          <legend>
+            <Typography variant="h4" as="span">
+              Admitted teams
+            </Typography>
+          </legend>
+          <TeamPicker
+            teams={choices.teams}
+            selected={selected}
+            onChange={setSelected}
+            submitted={choices.submitted}
+          />
+        </fieldset>
+      ) : null}
       {error ? (
         <p role="alert" className="text-danger text-sm">
           {error}

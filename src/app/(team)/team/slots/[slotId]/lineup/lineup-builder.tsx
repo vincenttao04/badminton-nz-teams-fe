@@ -24,12 +24,13 @@ import { formatDateTime } from "@/lib/dates";
 import type { Event } from "@/lib/events";
 import {
   eventPositions,
-  withPick,
+  sameEntries,
   toEntries,
   toPicks,
+  withPick,
   type LineupEntry,
-  type Pick,
   type Picks,
+  type Unit,
 } from "@/lib/lineup";
 import { lineupStatus } from "@/lib/slots";
 
@@ -86,11 +87,18 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
       {backLink}
       <PageHeader
         title="Tie Lineup"
-        description={`Round Slot ${slot.number}. ${
-          slot.closes_at
-            ? `Cut-off ${formatDateTime(slot.closes_at)}.`
-            : "No cut-off set yet."
-        }`}
+        description={
+          <>
+            {slot.description ? (
+              <span className="text-foreground block">{slot.description}</span>
+            ) : null}
+            {`Round Slot ${slot.number}. ${
+              slot.closes_at
+                ? `Cut-off ${formatDateTime(slot.closes_at)}.`
+                : "No cut-off set yet."
+            }`}
+          </>
+        }
       />
 
       {submitted ? (
@@ -108,7 +116,7 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
               {formatDateTime(submitted.submitted_at)}.{" "}
               {submitted.result.ok
                 ? "No issues found."
-                : "The final check found issues."}{" "}
+                : "The check found issues."}{" "}
               You can change it until the cut-off.
             </Typography>
           </div>
@@ -156,7 +164,9 @@ function BuilderForm({
   onSubmitted: (result: Submitted) => void;
 }) {
   const { tie_format, approved_list } = context;
-  const [picks, setPicks] = useState<Picks>(() => toPicks(initial));
+  const [picks, setPicks] = useState<Picks>(() =>
+    toPicks(initial, approved_list),
+  );
   const events = useMemo(() => eventPositions(tie_format), [tie_format]);
   const entries = useMemo(
     () => toEntries(picks, tie_format),
@@ -178,19 +188,21 @@ function BuilderForm({
 
   const upToDate = checked === entries && !check.isFetching && !!check.data;
   const complete = entries.length === total;
-  const ready = complete && upToDate && check.data?.ok === true;
+  // Submitting the current lineup again would change nothing.
+  const unchanged = initial.length > 0 && sameEntries(entries, initial);
+  const ready = complete && !unchanged && upToDate && check.data?.ok === true;
 
-  function pick(
-    event: Event,
-    position: number,
-    field: keyof Pick,
-    playerId: string,
-  ) {
-    setPicks((prev) => withPick(prev, event, position, field, playerId));
+  function pick(event: Event, position: number, unit: Unit) {
+    setPicks((prev) => withPick(prev, event, position, unit));
   }
 
   return (
     <>
+      <Typography variant="body-sm" className="text-muted-foreground">
+        Options are listed in Approved Team List order. Keep that order within
+        each event.
+      </Typography>
+
       {events.map(({ event, label, positions }) => (
         <EventPicks
           key={event}
@@ -253,11 +265,13 @@ function BuilderForm({
         <Typography variant="caption" as="p" className="text-center">
           {!complete
             ? `Pick every position to submit: ${entries.length} of ${total} done.`
-            : !upToDate
-              ? "Checking…"
-              : check.data?.ok
-                ? "Ready to submit."
-                : "Fix the issues above to submit."}
+            : unchanged
+              ? "No changes to submit."
+              : !upToDate
+                ? "Checking…"
+                : check.data?.ok
+                  ? "Ready to submit."
+                  : "Fix the issues above to submit."}
         </Typography>
       </div>
     </>

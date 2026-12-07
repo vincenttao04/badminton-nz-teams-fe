@@ -19,7 +19,7 @@ import { useUpdateSlot } from "@/lib/api/slots";
 
 type Slot = components["schemas"]["DashboardSlot"];
 
-// Closing stops submissions; runs final check on each team's latest lineup
+// Closing stops submissions now: the cut-off moves to the moment it closes.
 export function CloseSlotDialog({
   tournamentId,
   slot,
@@ -32,7 +32,7 @@ export function CloseSlotDialog({
   const [open, setOpen] = useState(false);
   const update = useUpdateSlot(tournamentId, slot.id);
   const outstanding = slot.submissions
-    .filter((submission) => !submission.submitted)
+    .filter((submission) => submission.admitted && !submission.submitted)
     .map((submission) => submission.team_name);
 
   return (
@@ -48,8 +48,8 @@ export function CloseSlotDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Close {name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            No more submissions are accepted. The final check runs on each
-            team&apos;s latest lineup and becomes the record.
+            No more submissions are accepted, and the cut-off moves to now. Each
+            team&apos;s latest lineup is the one that counts.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {outstanding.length > 0 ? (

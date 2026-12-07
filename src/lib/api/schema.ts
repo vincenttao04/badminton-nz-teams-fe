@@ -205,7 +205,11 @@ export interface paths {
         get: operations["read_round_slot_v1_slots__slot_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Round Slot
+         * @description Delete a slot that has not opened yet.
+         */
+        delete: operations["delete_round_slot_v1_slots__slot_id__delete"];
         options?: never;
         head?: never;
         /** Update Round Slot */
@@ -272,7 +276,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit Lineup Endpoint */
+        /**
+         * Submit Lineup Endpoint
+         * @description Record a new version of the team's lineup in a slot (201). A lineup with
+         *     the same matches as the current one creates no version (200).
+         */
         post: operations["submit_lineup_endpoint_v1_lineup_submit_post"];
         delete?: never;
         options?: never;
@@ -526,6 +534,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Description */
+            description: string | null;
             status: components["schemas"]["RoundSlotStatus"];
             /**
              * Opens At
@@ -767,6 +777,8 @@ export interface components {
         Severity: "block" | "flag";
         /** SlotOpen */
         SlotOpen: {
+            /** Description */
+            description?: string | null;
             /** Opens At */
             opens_at?: string | null;
             /** Closes At */
@@ -786,6 +798,8 @@ export interface components {
              * Format: uuid
              */
             tournament_id: string;
+            /** Description */
+            description: string | null;
             status: components["schemas"]["RoundSlotStatus"];
             /**
              * Opens At
@@ -835,7 +849,10 @@ export interface components {
         };
         /** SlotUpdate */
         SlotUpdate: {
-            status?: components["schemas"]["RoundSlotStatus"] | null;
+            /** Description */
+            description?: string | null;
+            /** Status */
+            status?: "closed" | null;
             /** Closes At */
             closes_at?: string | null;
             /** Team Ids */
@@ -850,6 +867,8 @@ export interface components {
             team_id: string;
             /** Team Name */
             team_name: string;
+            /** Admitted */
+            admitted: boolean;
             /** Submitted */
             submitted: boolean;
             /** Lineup Id */
@@ -912,6 +931,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Description */
+            description: string | null;
             /** Number */
             number: number;
             /**
@@ -1523,6 +1544,35 @@ export interface operations {
             };
         };
     };
+    delete_round_slot_v1_slots__slot_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_round_slot_v1_slots__slot_id__patch: {
         parameters: {
             query?: never;
@@ -1655,6 +1705,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Unchanged: the current version, with no new one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineupSubmitResponse"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {

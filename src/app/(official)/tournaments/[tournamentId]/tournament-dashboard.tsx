@@ -4,6 +4,7 @@ import { BackLink } from "@/components/back-link";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { PageHeader } from "@/components/page-header";
+import { RefreshTimer } from "@/components/refresh-timer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isNotFound } from "@/lib/api/errors";
 import {
@@ -13,14 +14,14 @@ import {
 } from "@/lib/api/tournaments";
 import { formatDateRange } from "@/lib/dates";
 import { matchesPerTie } from "@/lib/events";
-import { slotName } from "@/lib/slots";
+import { slotName, splitSlots } from "@/lib/slots";
 
 import { ClosedSlots } from "./closed-slots";
 import { CurrentSlot } from "./current-slot";
 import { OpenSlotDialog } from "./open-slot-dialog";
 
-// One tournament at a glance: the open slot (usually one) in detail, closed
-// slots below as history.
+// One tournament at a glance: the open slot (usually one) in detail, or the
+// most recent slot when none is open, with closed slots below as history.
 export function TournamentDashboard({
   tournamentId,
 }: {
@@ -54,10 +55,7 @@ export function TournamentDashboard({
     ...slot,
     name: slotName(index),
   }));
-  const openSlots = slots.filter((slot) => slot.status === "open");
-  const closedSlots = slots
-    .filter((slot) => slot.status === "closed")
-    .reverse();
+  const { current, closed } = splitSlots(slots);
   const description = [
     formatDateRange(starts_at, ends_at),
     `Tie Format: ${matchesPerTie(tournament.data)} matches`,
@@ -73,10 +71,18 @@ export function TournamentDashboard({
         title={name}
         description={`${description}.`}
         actions={
-          <OpenSlotDialog
-            tournamentId={tournamentId}
-            slotCount={slots.length}
-          />
+          <>
+            {current.some((slot) => slot.status === "open") ? (
+              <RefreshTimer
+                updatedAt={dashboard.dataUpdatedAt}
+                onRefresh={() => dashboard.refetch()}
+              />
+            ) : null}
+            <OpenSlotDialog
+              tournamentId={tournamentId}
+              slotCount={slots.length}
+            />
+          </>
         }
       />
       {slots.length === 0 ? (
@@ -86,22 +92,15 @@ export function TournamentDashboard({
         />
       ) : (
         <>
-          {openSlots.length > 0 ? (
-            openSlots.map((slot) => (
-              <CurrentSlot
-                key={slot.id}
-                tournamentId={tournamentId}
-                slot={slot}
-              />
-            ))
-          ) : (
-            <EmptyState
-              title="No round slot is open"
-              description="Open a round slot when the draw for the next round is known."
+          {current.map((slot) => (
+            <CurrentSlot
+              key={slot.id}
+              tournamentId={tournamentId}
+              slot={slot}
             />
-          )}
-          {closedSlots.length > 0 ? (
-            <ClosedSlots tournamentId={tournamentId} slots={closedSlots} />
+          ))}
+          {closed.length > 0 ? (
+            <ClosedSlots tournamentId={tournamentId} slots={closed} />
           ) : null}
         </>
       )}

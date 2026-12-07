@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/error-state";
 import { LineupLayout } from "@/components/lineup-layout";
 import { SkeletonText } from "@/components/loading-skeleton";
 import { PageHeader } from "@/components/page-header";
+import { RefreshTimer } from "@/components/refresh-timer";
 import { StatusBadge } from "@/components/status-badge";
 import { Typography } from "@/components/typography";
 import { isNotFound } from "@/lib/api/errors";
@@ -20,7 +21,8 @@ import { lineupStatus, slotName } from "@/lib/slots";
 export function LineupReview({ lineupId }: { lineupId: string }) {
   const lineup = useLineup(lineupId);
   const slot = useSlot(lineup.data?.round_slot_id);
-  // Only for the slot's name; the page does not wait for it.
+  // Gets the slot's name and checks for newer submissions. Loaded separately
+  // so the page can render without waiting for it.
   const dashboard = useDashboard(slot.data?.tournament_id);
 
   const error = lineup.error ?? slot.error;
@@ -42,13 +44,19 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
   }
   if (!lineup.data || !slot.data) return <SkeletonText lines={8} />;
 
-  const { team_name, version, status, submitted_at, copied_at, entries } =
+  const { team_id, team_name, version, submitted_at, copied_at, entries } =
     lineup.data;
-  const index = dashboard.data?.slots.findIndex(
-    ({ id }) => id === slot.data.id,
-  );
-  const name =
-    index !== undefined && index >= 0 ? slotName(index) : "Round slot";
+  const index =
+    dashboard.data?.slots.findIndex(({ id }) => id === slot.data.id) ?? -1;
+  const current = dashboard.data?.slots[index];
+  const name = current ? slotName(index) : "Round slot";
+  // The team's latest submission, refreshed with the dashboard, shows when a
+  // newer version replaces this one.
+  const latest = current?.submissions.find((s) => s.team_id === team_id);
+  const status =
+    latest?.lineup_id && latest.lineup_id !== lineupId
+      ? "superseded"
+      : lineup.data.status;
   const description = [
     `Tie Lineup for ${name}.`,
     `Version ${version}, submitted ${formatDateTime(submitted_at)}.`,
@@ -70,6 +78,16 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
         title={team_name}
         badge={<StatusBadge status={lineupStatus(status)} />}
         description={description}
+        actions={
+          current?.status === "open" ? (
+            <RefreshTimer
+              updatedAt={dashboard.dataUpdatedAt}
+              onRefresh={() =>
+                Promise.all([dashboard.refetch(), lineup.refetch()])
+              }
+            />
+          ) : null
+        }
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -81,9 +99,7 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
           <Typography variant="caption" as="p">
             {status === "superseded"
               ? "A newer version replaces this lineup."
-              : slot.data.status === "open"
-                ? "Checked against the team's Approved Team List. The final check runs when the slot closes."
-                : "The final check against the team's Approved Team List."}
+              : "Checked against the team's Approved Team List."}
           </Typography>
         </section>
 

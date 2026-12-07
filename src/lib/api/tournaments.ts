@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import {
   skipToken,
   useMutation,
@@ -12,6 +14,9 @@ import { unwrap } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 
 export type TournamentCreate = components["schemas"]["TournamentCreate"];
+
+// How often officials' pages refresh while a slot is open.
+export const DASHBOARD_REFRESH_MS = 30_000;
 
 // Every tournament. Officials only.
 export function useTournaments() {
@@ -52,8 +57,11 @@ export function useTournament(tournamentId: string) {
   });
 }
 
+// All slots in a tournament and each team's latest submission. Refreshes
+// every 30 seconds while slots are open, and when a cut-off passes. Stops
+// refreshing once all slots are closed.
 export function useDashboard(tournamentId: string | undefined) {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["tournaments", tournamentId, "dashboard"],
     queryFn: tournamentId
       ? () =>
@@ -63,8 +71,27 @@ export function useDashboard(tournamentId: string | undefined) {
             }),
           )
       : skipToken,
-    refetchInterval: 30_000,
+    refetchInterval: ({ state }) =>
+      state.data?.slots.some((slot) => slot.status === "open")
+        ? DASHBOARD_REFRESH_MS
+        : false,
   });
+
+  const cutOffs = (query.data?.slots ?? []).flatMap((slot) =>
+    slot.status === "open" && slot.closes_at
+      ? [Date.parse(slot.closes_at)]
+      : [],
+  );
+  const nextCutOff = cutOffs.length > 0 ? Math.min(...cutOffs) : null;
+  const { refetch } = query;
+  useEffect(() => {
+    if (nextCutOff === null) return;
+    // A second after the cut-off, so the server agrees the slot has closed.
+    const timer = setTimeout(() => refetch(), nextCutOff - Date.now() + 1000);
+    return () => clearTimeout(timer);
+  }, [nextCutOff, refetch]);
+
+  return query;
 }
 
 // A tournament's teams. Public while it runs; officials can read it any time.

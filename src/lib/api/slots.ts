@@ -47,19 +47,6 @@ export function useSlot(slotId: string | undefined) {
   });
 }
 
-// The teams a slot admits.
-export function useSlotTeams(slotId: string) {
-  return useQuery({
-    queryKey: ["slots", slotId, "teams"],
-    queryFn: () =>
-      unwrap(
-        api.GET("/v1/slots/{slot_id}/teams", {
-          params: { path: { slot_id: slotId } },
-        }),
-      ),
-  });
-}
-
 // Closes, reopens, extends, or re-admits teams for a slot, then refreshes the
 // slot and its tournament.
 export function useUpdateSlot(tournamentId: string, slotId: string) {
@@ -79,5 +66,24 @@ export function useUpdateSlot(tournamentId: string, slotId: string) {
         }),
         queryClient.invalidateQueries({ queryKey: ["slots", slotId] }),
       ]),
+  });
+}
+
+// Deletes a slot that has not opened, then refreshes its tournament.
+export function useDeleteSlot(tournamentId: string, slotId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(
+        api.DELETE("/v1/slots/{slot_id}", {
+          params: { path: { slot_id: slotId } },
+        }),
+      ),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ["slots", slotId] });
+      void queryClient.invalidateQueries({
+        queryKey: ["tournaments", tournamentId],
+      });
+    },
   });
 }

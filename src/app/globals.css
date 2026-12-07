@@ -142,6 +142,13 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* The refresh timer's ring empties until the next automatic refresh. */
+@keyframes refresh-ring {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -174,8 +174,10 @@ Built on the primitives; each is the single source for its concern.
 - **StatusBadge**: the only place a status maps to a colour, label, and icon (section 10).
 - **FindingList** and **FindingItem**: the only place severity maps to style. Renders a ValidationResult; each finding shows a severity icon and colour (block red, flag amber), the message, the how-to-fix text, and the location. Never colour alone.
 - **EmptyState**, **ErrorState**, **SkeletonText** / **TableSkeleton**: the shared loading, empty, and error states (section 7).
-- **SubmissionsTable**: admitted teams with submitted or outstanding state, status badge, version, time; outstanding marked. Cards on mobile.
-- **LineupLayout** (read) and **LineupGrid** (editable): entries in canonical event order (section 10), laid out as entered into Tournament Software; the grid constrains picks to the Approved Team List.
+- **SubmissionsTable**: each team in the slot with status badge, version, time; outstanding first. A team removed after submitting keeps its row, marked Not admitted. The tournament's other teams are listed apart. Cards on mobile.
+- **LineupLayout** (read): entries in canonical event order (section 10), laid out as entered into Tournament Software.
+- **Lineup builder** (`EventPicks`): one dropdown per position listing the event's approved units in Approved Team List order (a player, or a pair on two lines). A player picked elsewhere in the event shows "Position N"; picking them again moves them.
+- **RefreshTimer**: on official pages while a slot is open. A ring empties over the 30 second refresh, inside a Refresh button; hover shows the last update time.
 - **TieFormatSummary**: matches required per event.
 
 ## 6. Patterns
@@ -186,7 +188,7 @@ Built on the primitives; each is the single source for its concern.
 
 - 422 on a form: inline on the field, or an Alert above the form if not field specific.
 - 422 on a lineup check or submit: render the ValidationResult via FindingList. This is the heart of the product; give it room.
-- 409 (slot closed, superseded lineup, copy before approve): a toast or inline message in plain words.
+- 409 (slot closed, slot not opened yet, slot already opened): a toast or inline message in plain words.
 - 401: redirect to the matching sign-in.
 - 403: the action should already be hidden for the role; if reached, show a short "no permission" and do not retry.
 
@@ -194,7 +196,9 @@ Built on the primitives; each is the single source for its concern.
 
 **Status**: always StatusBadge; never a raw status string or a bare colour dot.
 
-**Confirmations**: destructive or irreversible actions (close a slot, flag a lineup) use AlertDialog with a clear verb. Reversible actions need no confirm.
+**Confirmations**: destructive or irreversible actions (close a slot, delete a slot) use AlertDialog with a clear verb. Reversible actions need no confirm.
+
+**Slot actions**: a slot that has not opened offers Delete; an open slot offers Close (sets the cut-off to now), Extend cut-off, Manage teams, and Edit description; a closed slot offers only Reopen, with a new cut-off and the admitted teams.
 
 ## 7. States
 
@@ -218,7 +222,7 @@ Every data view handles four states:
 ## 9. Content and formatting
 
 - Terse, plain language.
-- Buttons are verbs: Open slot, Close, Extend cut-off, Submit lineup, Approve, Flag, Mark copied.
+- Buttons are verbs: Open slot, Close, Delete, Extend cut-off, Reopen, Refresh, Submit lineup.
 - Use domain terms exactly: Tie, Round Slot, Approved Team List, Event, Tie Lineup, cut-off. No synonyms.
 - Dates and times in the NZ style and the venue zone (Pacific/Auckland): `d MMM yyyy, h:mm a` (for example `11 Nov 2026, 2:30 PM`). Tabular figures for numbers.
 
@@ -233,13 +237,17 @@ Every data view handles four states:
 
 **Lineup status**
 
+The rules engine is the final check for now, so a lineup that passes shows as Approved (`lineupStatus` in `lib/slots.ts`).
+
 | Status | Label | Style |
 | --- | --- | --- |
-| submitted | Submitted | teal |
-| flagged | Flagged | warning (amber) |
-| approved | Approved | success (green) |
+| submitted (passed the check) | Approved | success (green) |
+| flagged (failed the check) | Flagged | warning (amber) |
 | superseded | Superseded | neutral, muted |
-| draft | Draft | neutral, muted |
+| no lineup yet | Not submitted | neutral, muted |
+| not admitted | Not admitted | neutral, muted |
+
+`Submitted` (teal) and `Draft` stay in StatusBadge for official approval and draft saving, which come later.
 
 **Event order** (always, in every lineup layout and summary): Men's Singles, Women's Singles, Men's Doubles, Women's Doubles, Mixed Doubles.
 
@@ -272,5 +280,6 @@ Deferred until the relevant milestone:
 - A fuller motion and transition system.
 - Notification UI (team slot-opening alerts, reminders), with any future notification stories.
 - Print and export styling for an approved lineup.
+- Official review actions (Approve, Flag, Mark copied).
 - Full tonal ramps (50 to 900) per hue, added as components demand steps.
 - A component gallery or Storybook with visual regression checks, if the set grows enough to warrant it.

@@ -34,12 +34,15 @@ export function submissionStatus(submission: SubmissionSummary): Status {
     : "outstanding";
 }
 
+// Counts cover the admitted teams only: a team taken off the slot is never
+// outstanding, even if it submitted before.
 export function countSubmissions(submissions: SubmissionSummary[]) {
+  const admitted = submissions.filter((s) => s.admitted);
   const withStatus = (status: Status) =>
-    submissions.filter((s) => submissionStatus(s) === status).length;
+    admitted.filter((s) => submissionStatus(s) === status).length;
   return {
-    total: submissions.length,
-    submitted: submissions.filter((s) => s.submitted).length,
+    total: admitted.length,
+    submitted: admitted.filter((s) => s.submitted).length,
     approved: withStatus("approved"),
     flagged: withStatus("flagged"),
   };
@@ -52,6 +55,39 @@ export function reviewSummary(counts: ReturnType<typeof countSubmissions>) {
     counts.flagged && `${counts.flagged} flagged`,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(", ") : "No lineups";
+}
+
+// A slot's teams in two lists: those in the slot (admitted, or taken off after
+// submitting, so their lineup stays in view) and the rest of the tournament.
+export function splitTeams(submissions: SubmissionSummary[]) {
+  return {
+    inSlot: submissions.filter((s) => s.admitted || s.submitted),
+    notInSlot: submissions.filter((s) => !s.admitted && !s.submitted),
+  };
+}
+
+// The choices for a slot's team picker: every team in the tournament, the ones
+// the slot admits now, and the ones with a lineup in it.
+export function teamChoices(submissions: SubmissionSummary[]) {
+  const ids = (keep: (s: SubmissionSummary) => boolean) =>
+    new Set(submissions.filter(keep).map((s) => s.team_id));
+  return {
+    teams: submissions.map(({ team_id, team_name }) => ({
+      id: team_id,
+      name: team_name,
+    })),
+    admitted: ids((s) => s.admitted),
+    submitted: ids((s) => s.submitted),
+  };
+}
+
+// The dashboard's slots: every open slot in full, or the most recent one when
+// none is open. The rest are listed as closed, latest first.
+export function splitSlots<T extends { status: string }>(slots: T[]) {
+  const open = slots.filter((slot) => slot.status === "open");
+  const current = open.length > 0 ? open : slots.slice(-1);
+  const closed = slots.filter((slot) => !current.includes(slot)).reverse();
+  return { current, closed };
 }
 
 // The team_ids to send for a slot.
