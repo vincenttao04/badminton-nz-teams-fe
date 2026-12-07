@@ -14,6 +14,7 @@ import { useNow } from "@/lib/use-now";
 
 import { CloseSlotDialog } from "./close-slot-dialog";
 import { ExtendCutOffDialog, ReopenSlotDialog } from "./cut-off-dialogs";
+import { DeleteSlotDialog } from "./delete-slot-dialog";
 import { ManageTeamsDialog } from "./manage-teams-dialog";
 import { SubmissionsTable } from "./submissions-table";
 
@@ -69,13 +70,12 @@ export function SlotDetail({
   const slot = slots[index];
   const name = slotName(index);
   const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
-  let countdown = "";
-  if (slot.status === "open" && closesAt && now !== null) {
-    countdown =
-      closesAt > now
-        ? ` ${formatDuration(closesAt - now)} to cut-off.`
-        : " Cut-off passed.";
-  }
+  const countdown =
+    slot.status === "open" && closesAt && now !== null && closesAt > now
+      ? ` ${formatDuration(closesAt - now)} to cut-off.`
+      : "";
+  // A slot that has not opened can be deleted; once open it can only be closed.
+  const upcoming = now !== null && Date.parse(slot.opens_at) > now;
 
   return (
     <div className="space-y-6">
@@ -98,11 +98,19 @@ export function SlotDetail({
                 slot={slot}
                 name={name}
               />
-              <CloseSlotDialog
-                tournamentId={tournamentId}
-                slot={slot}
-                name={name}
-              />
+              {upcoming ? (
+                <DeleteSlotDialog
+                  tournamentId={tournamentId}
+                  slotId={slot.id}
+                  name={name}
+                />
+              ) : (
+                <CloseSlotDialog
+                  tournamentId={tournamentId}
+                  slot={slot}
+                  name={name}
+                />
+              )}
             </>
           ) : (
             <ReopenSlotDialog

@@ -130,13 +130,6 @@ export function SubmissionsTable({ slot }: { slot: Slot }) {
           </ul>
         </>
       )}
-
-      {slot.status === "open" ? (
-        <Typography variant="caption" as="p">
-          The final check runs on each team&apos;s latest lineup when the slot
-          closes.
-        </Typography>
-      ) : null}
     </section>
   );
 }

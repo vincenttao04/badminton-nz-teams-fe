@@ -12,8 +12,8 @@ import { useNow } from "@/lib/use-now";
 
 type Slot = components["schemas"]["DashboardSlot"] & { name: string };
 
-// An open slot in detail: its window, how many teams have submitted, the time
-// left to the cut-off, and each admitted team's latest submission.
+// The current slot in detail: how many teams have submitted, time left to
+// the cut-off while it is open, and each admitted team's latest submission.
 export function CurrentSlot({
   tournamentId,
   slot,
@@ -24,6 +24,10 @@ export function CurrentSlot({
   const now = useNow();
   const counts = countSubmissions(slot.submissions);
   const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
+  const timeLeft =
+    slot.status === "open" && closesAt && now !== null && closesAt > now
+      ? closesAt - now
+      : null;
   const headingId = `slot-${slot.id}`;
 
   return (
@@ -37,7 +41,7 @@ export function CurrentSlot({
             <Typography variant="h2" id={headingId}>
               {slot.name}
             </Typography>
-            <StatusBadge status="open" />
+            <StatusBadge status={slot.status} />
           </div>
           <Typography variant="body-sm" className="text-muted-foreground">
             {slotWindow(slot, now)}
@@ -62,19 +66,11 @@ export function CurrentSlot({
           </strong>{" "}
           not submitted
         </Typography>
-        {closesAt && now !== null ? (
-          closesAt > now ? (
-            <Typography variant="body-sm">
-              <strong className="tabular-nums">
-                {formatDuration(closesAt - now)}
-              </strong>{" "}
-              to cut-off
-            </Typography>
-          ) : (
-            <Typography variant="body-sm" className="text-warning font-medium">
-              Cut-off passed. Close the slot to run the final check.
-            </Typography>
-          )
+        {timeLeft !== null ? (
+          <Typography variant="body-sm">
+            <strong className="tabular-nums">{formatDuration(timeLeft)}</strong>{" "}
+            to cut-off
+          </Typography>
         ) : null}
       </div>
 

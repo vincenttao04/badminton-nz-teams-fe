@@ -94,6 +94,10 @@ function OpenSlotForm({
       setFormError("The cut-off must be after the slot opens.");
       return;
     }
+    if (closes && Date.parse(fromNzInput(closes)) <= Date.now()) {
+      setFormError("The cut-off must be in the future.");
+      return;
+    }
     if (selected.size === 0) {
       setFormError("Admit at least one team.");
       return;

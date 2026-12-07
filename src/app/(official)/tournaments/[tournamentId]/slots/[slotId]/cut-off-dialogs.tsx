@@ -54,7 +54,6 @@ export function ExtendCutOffDialog({
           tournamentId={tournamentId}
           slotId={slotId}
           cutOff={cutOff}
-          reopen={false}
           submitLabel={title}
           note="Applies to every admitted team straight away."
           onDone={() => setOpen(false)}
@@ -64,7 +63,7 @@ export function ExtendCutOffDialog({
   );
 }
 
-// Reopens a closed slot until a new cut-off.
+// Reopens a closed slot until a new cut-off, when it closes again.
 export function ReopenSlotDialog({
   tournamentId,
   slotId,
@@ -92,9 +91,8 @@ export function ReopenSlotDialog({
           tournamentId={tournamentId}
           slotId={slotId}
           cutOff={null}
-          reopen
           submitLabel="Reopen slot"
-          note="Close the slot again when the late teams have submitted."
+          note="The slot closes again at the new cut-off."
           onDone={() => setOpen(false)}
         />
       </DialogContent>
@@ -108,7 +106,6 @@ function CutOffForm({
   tournamentId,
   slotId,
   cutOff,
-  reopen,
   submitLabel,
   note,
   onDone,
@@ -116,7 +113,6 @@ function CutOffForm({
   tournamentId: string;
   slotId: string;
   cutOff: string | null;
-  reopen: boolean;
   submitLabel: string;
   note: string;
   onDone: () => void;
@@ -136,12 +132,7 @@ function CutOffForm({
       return;
     }
     setFormError(null);
-    update.mutate(
-      reopen
-        ? { status: "open", closes_at: closesAt }
-        : { closes_at: closesAt },
-      { onSuccess: onDone },
-    );
+    update.mutate({ closes_at: closesAt }, { onSuccess: onDone });
   }
 
   const error = formError ?? update.error?.message;

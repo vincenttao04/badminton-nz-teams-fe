@@ -54,6 +54,15 @@ export function reviewSummary(counts: ReturnType<typeof countSubmissions>) {
   return parts.length > 0 ? parts.join(", ") : "No lineups";
 }
 
+// The dashboard's slots: every open slot in full, or the most recent one when
+// none is open. The rest are listed as closed, latest first.
+export function splitSlots<T extends { status: string }>(slots: T[]) {
+  const open = slots.filter((slot) => slot.status === "open");
+  const current = open.length > 0 ? open : slots.slice(-1);
+  const closed = slots.filter((slot) => !current.includes(slot)).reverse();
+  return { current, closed };
+}
+
 // The team_ids to send for a slot.
 export function admittedTeamIds(
   selected: ReadonlySet<string>,

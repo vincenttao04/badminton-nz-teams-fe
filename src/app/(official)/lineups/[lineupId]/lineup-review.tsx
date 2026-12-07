@@ -81,9 +81,7 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
           <Typography variant="caption" as="p">
             {status === "superseded"
               ? "A newer version replaces this lineup."
-              : slot.data.status === "open"
-                ? "Checked against the team's Approved Team List. The final check runs when the slot closes."
-                : "The final check against the team's Approved Team List."}
+              : "Checked against the team's Approved Team List."}
           </Typography>
         </section>
 

@@ -108,7 +108,7 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
               {formatDateTime(submitted.submitted_at)}.{" "}
               {submitted.result.ok
                 ? "No issues found."
-                : "The final check found issues."}{" "}
+                : "The check found issues."}{" "}
               You can change it until the cut-off.
             </Typography>
           </div>
