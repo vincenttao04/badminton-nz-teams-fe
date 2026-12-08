@@ -44,7 +44,7 @@ export function useActiveTournaments() {
   });
 }
 
-// Every Lineup Window in a tournament. Waits while the id is not yet known.
+// One tournament.
 export function useTournament(tournamentId: string) {
   return useQuery({
     queryKey: ["tournaments", tournamentId],
