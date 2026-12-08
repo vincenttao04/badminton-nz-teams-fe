@@ -55,7 +55,7 @@ export function SubmissionsTable({
 
         {rows.length === 0 ? (
           <Typography variant="body-sm" className="text-muted-foreground">
-            This slot has no admitted teams.
+            This Lineup Window has no admitted teams.
           </Typography>
         ) : (
           <>
@@ -149,11 +149,11 @@ export function SubmissionsTable({
       {notInWindow.length > 0 ? (
         <section aria-labelledby="not-in-window" className="space-y-2">
           <Typography variant="h3" as="h2" id="not-in-window">
-            Not in this slot
+            Not in this Lineup Window
           </Typography>
           <Typography variant="caption" as="p">
             The tournament&apos;s other teams. Admit them with Manage teams, or
-            when you reopen the slot.
+            when you reopen the Lineup Window.
           </Typography>
           <ul className="bg-card divide-y border">
             {notInWindow.map((team) => (

@@ -5,7 +5,7 @@ import { SkeletonText } from "@/components/loading-skeleton";
 
 import { LineupWindowDetail } from "./window-detail";
 
-export const metadata: Metadata = { title: "Round slot" };
+export const metadata: Metadata = { title: "Lineup Window" };
 
 export default function LineupWindowPage({
   params,

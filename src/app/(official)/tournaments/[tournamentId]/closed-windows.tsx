@@ -45,14 +45,14 @@ export function ClosedLineupWindows({
   return (
     <section aria-labelledby="closed-windows" className="space-y-3">
       <Typography variant="h2" id="closed-windows">
-        Closed slots
+        Closed Lineup Windows
       </Typography>
 
       <div className="bg-card hidden border md:block">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Slot</TableHead>
+              <TableHead>Lineup Window</TableHead>
               <TableHead>Cut-off</TableHead>
               <TableHead>Submitted</TableHead>
               <TableHead>Review</TableHead>

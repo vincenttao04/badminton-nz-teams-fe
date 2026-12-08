@@ -45,7 +45,7 @@ export function LineupWindowDetail({
       <div className="space-y-6">
         {backLink}
         <ErrorState
-          title="This round slot could not be loaded"
+          title="This Lineup Window could not be loaded"
           message="Check your connection and try again. Submissions already received are safe."
           onRetry={() => {
             tournament.refetch();
@@ -65,7 +65,7 @@ export function LineupWindowDetail({
       <div className="space-y-6">
         {backLink}
         <EmptyState
-          title="Round slot not found"
+          title="Lineup Window not found"
           description="It may belong to another tournament, or the link may be wrong."
         />
       </div>

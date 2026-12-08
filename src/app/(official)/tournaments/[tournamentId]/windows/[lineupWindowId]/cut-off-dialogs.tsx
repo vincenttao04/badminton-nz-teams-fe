@@ -97,8 +97,8 @@ export function ReopenLineupWindowDialog({
           tournamentId={tournamentId}
           lineupWindowId={lineupWindow.id}
           cutOff={null}
-          submitLabel="Reopen slot"
-          note="The slot closes again at the new cut-off."
+          submitLabel="Reopen"
+          note="The Lineup Window closes again at the new cut-off."
           choices={teamChoices(lineupWindow.submissions)}
           onDone={() => setOpen(false)}
         />

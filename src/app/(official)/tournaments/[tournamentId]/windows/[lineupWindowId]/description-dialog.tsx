@@ -59,7 +59,7 @@ export function DescriptionDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {name}. One line on what the slot is for, shown to teams.
+            {name}. One line on what the Lineup Window is for, shown to teams.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">

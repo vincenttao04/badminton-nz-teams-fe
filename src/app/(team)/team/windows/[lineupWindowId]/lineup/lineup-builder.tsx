@@ -39,7 +39,7 @@ import { EventPicks } from "./event-picks";
 type LineupContext = components["schemas"]["LineupContextResponse"];
 type Submitted = components["schemas"]["LineupSubmitResponse"];
 
-const backLink = <BackLink href="/team">Round slots</BackLink>;
+const backLink = <BackLink href="/team">Lineup Windows</BackLink>;
 
 // The team builds its Tie Lineup for an open Lineup Window: every position picked
 // from the Approved Team List, checked as it goes, and submitted once the
@@ -83,7 +83,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
       <div className="space-y-6">
         {backLink}
         <EmptyState
-          title="This Round Slot is not open"
+          title="This Lineup Window is not open"
           description="It may have closed, or its cut-off may have passed."
         />
       </div>
@@ -102,7 +102,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
                 {lineupWindow.description}
               </span>
             ) : null}
-            {`Round Slot ${lineupWindow.number}. ${
+            {`Lineup Window ${lineupWindow.number}. ${
               lineupWindow.closes_at
                 ? `Cut-off ${formatDateTime(lineupWindow.closes_at)}.`
                 : "No cut-off set yet."

@@ -60,7 +60,7 @@ export function CloseLineupWindowDialog({
                 : `${outstanding.length} teams have not submitted`}
             </p>
             <p className="text-muted-foreground">
-              {outstanding.join(", ")}. You can reopen the slot later.
+              {outstanding.join(", ")}. You can reopen the Lineup Window later.
             </p>
           </div>
         ) : null}
@@ -80,7 +80,7 @@ export function CloseLineupWindowDialog({
               )
             }
           >
-            {update.isPending ? "Closing…" : "Close slot"}
+            {update.isPending ? "Closing…" : "Close"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

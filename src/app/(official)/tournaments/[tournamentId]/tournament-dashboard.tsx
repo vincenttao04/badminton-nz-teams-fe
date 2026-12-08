@@ -87,8 +87,8 @@ export function TournamentDashboard({
       />
       {lineupWindows.length === 0 ? (
         <EmptyState
-          title="No round slots yet"
-          description="Open a round slot when the draw for the next round is known."
+          title="No Lineup Windows yet"
+          description="Open a Lineup Window when the draw for the next round is known."
         />
       ) : (
         <>

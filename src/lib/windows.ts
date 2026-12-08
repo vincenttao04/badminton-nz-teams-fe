@@ -5,9 +5,9 @@ import { formatDateTime } from "@/lib/dates";
 export type SubmissionSummary = components["schemas"]["SubmissionSummary"];
 type LineupStatus = components["schemas"]["LineupStatus"];
 
-// Lineup Windows are named by opening order: the first opened is Round Slot 1.
+// Lineup Windows are named by opening order: the first opened is Lineup Window 1.
 export function lineupWindowName(index: number) {
-  return `Round Slot ${index + 1}`;
+  return `Lineup Window ${index + 1}`;
 }
 
 // "Opened 13 Nov 2026, 1:00 PM. Cut-off 13 Nov 2026, 2:30 PM."

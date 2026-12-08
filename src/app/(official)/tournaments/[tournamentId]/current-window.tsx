@@ -67,7 +67,7 @@ export function CurrentLineupWindow({
           href={`/tournaments/${tournamentId}/windows/${lineupWindow.id}`}
           className={buttonVariants({ variant: "outline" })}
         >
-          View slot
+          View
         </Link>
       </div>
 

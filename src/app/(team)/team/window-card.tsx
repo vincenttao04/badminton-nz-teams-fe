@@ -35,7 +35,7 @@ export function LineupWindowCard({
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <Typography variant="h2" id={headingId}>
-            Round Slot {lineupWindow.number}
+            Lineup Window {lineupWindow.number}
           </Typography>
           {lineupWindow.description ? (
             <Typography variant="body-sm">

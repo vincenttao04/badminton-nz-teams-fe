@@ -51,7 +51,7 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
       ({ id }) => id === lineupWindow.data.id,
     ) ?? -1;
   const current = dashboard.data?.windows[index];
-  const name = current ? lineupWindowName(index) : "Round slot";
+  const name = current ? lineupWindowName(index) : "Lineup Window";
   // The team's latest submission, refreshed with the dashboard, shows when a
   // newer version replaces this one.
   const latest = current?.submissions.find((s) => s.team_id === team_id);

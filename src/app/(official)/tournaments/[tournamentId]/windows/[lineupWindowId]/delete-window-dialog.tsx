@@ -66,7 +66,7 @@ export function DeleteLineupWindowDialog({
               })
             }
           >
-            {remove.isPending ? "Deleting…" : "Delete slot"}
+            {remove.isPending ? "Deleting…" : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

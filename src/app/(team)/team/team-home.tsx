@@ -19,15 +19,15 @@ export function TeamHome() {
   const { tournament_name, windows } = query.data;
   return (
     <div className="space-y-6">
-      <PageHeader title="Round slots" description={tournament_name} />
+      <PageHeader title="Lineup Windows" description={tournament_name} />
       {windows.length > 0 ? (
         windows.map((lineupWindow) => (
           <LineupWindowCard key={lineupWindow.id} lineupWindow={lineupWindow} />
         ))
       ) : (
         <EmptyState
-          title="No Round Slot is open"
-          description="When an official opens a Round Slot for your team, it appears here and you can build your Tie Lineup."
+          title="No Lineup Window is open"
+          description="When an official opens a Lineup Window for your team, it appears here and you can build your Tie Lineup."
           action={
             <Button variant="outline" onClick={() => query.refetch()}>
               Check again

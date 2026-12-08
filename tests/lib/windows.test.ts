@@ -33,7 +33,7 @@ function submission(
 
 describe("lineupWindowName", () => {
   it("numbers windows from 1 in opening order", () => {
-    expect(lineupWindowName(0)).toBe("Round Slot 1");
+    expect(lineupWindowName(0)).toBe("Lineup Window 1");
   });
 });
 

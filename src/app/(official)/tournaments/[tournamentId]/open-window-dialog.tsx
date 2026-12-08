@@ -41,11 +41,11 @@ export function OpenLineupWindowDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
         <PlusIcon aria-hidden data-icon="inline-start" />
-        Open round slot
+        Open Lineup Window
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Open round slot</DialogTitle>
+          <DialogTitle>Open Lineup Window</DialogTitle>
           <DialogDescription>
             This will be {lineupWindowName(windowCount)}. Admitted teams can
             submit until the cut-off.
@@ -91,7 +91,7 @@ function OpenLineupWindowForm({
     const closes = String(form.get("closes_at"));
     // Input values (yyyy-mm-ddThh:mm) compare correctly as strings.
     if (closes && closes <= opens) {
-      setFormError("The cut-off must be after the slot opens.");
+      setFormError("The cut-off must be after the Lineup Window opens.");
       return;
     }
     if (closes && Date.parse(fromNzInput(closes)) <= Date.now()) {
@@ -146,7 +146,7 @@ function OpenLineupWindowForm({
           placeholder="For example, Semi-finals"
         />
         <Typography variant="caption" as="p">
-          Optional. One line on what the slot is for, shown to teams.
+          Optional. One line on what the Lineup Window is for, shown to teams.
         </Typography>
       </div>
 
@@ -186,7 +186,7 @@ function OpenLineupWindowForm({
           type="submit"
           disabled={openLineupWindow.isPending || teams.length === 0}
         >
-          {openLineupWindow.isPending ? "Opening…" : "Open slot"}
+          {openLineupWindow.isPending ? "Opening…" : "Open"}
         </Button>
       </DialogFooter>
     </form>

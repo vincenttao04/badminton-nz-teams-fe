@@ -42,7 +42,7 @@ export function ManageTeamsDialog({
         <DialogHeader>
           <DialogTitle>Manage admitted teams</DialogTitle>
           <DialogDescription>
-            {name}. Only admitted teams can submit to this slot.
+            {name}. Only admitted teams can submit to this Lineup Window.
           </DialogDescription>
         </DialogHeader>
         {/* Form mounts inside the content; every open starts fresh. */}
@@ -94,7 +94,7 @@ function ManageTeamsForm({
       />
       <Typography variant="caption" as="p">
         A team you remove can no longer submit. A lineup it already submitted
-        stays in this slot.
+        stays in this Lineup Window.
       </Typography>
       {error ? (
         <p role="alert" className="text-danger text-sm">
