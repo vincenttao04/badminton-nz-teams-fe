@@ -11,7 +11,7 @@ import { formatDateTime, formatDuration, formatTime } from "@/lib/dates";
 import { lineupStatus } from "@/lib/slots";
 import { useNow } from "@/lib/use-now";
 
-type TeamSlot = components["schemas"]["TeamSlotResponse"];
+type TeamSlot = components["schemas"]["TeamLineupWindowResponse"];
 
 // A slot the team can submit to now: what it is for, its cut-off and time
 // left, where the team's Tie Lineup stands, and the button to build or update

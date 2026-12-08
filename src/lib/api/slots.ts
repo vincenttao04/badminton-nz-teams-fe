@@ -11,8 +11,8 @@ import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 
-export type SlotOpen = components["schemas"]["SlotOpen"];
-export type SlotUpdate = components["schemas"]["SlotUpdate"];
+export type SlotOpen = components["schemas"]["LineupWindowOpen"];
+export type SlotUpdate = components["schemas"]["LineupWindowUpdate"];
 
 // Opens a round slot; refreshes everything cached for the tournament.
 export function useOpenSlot(tournamentId: string) {
@@ -20,7 +20,7 @@ export function useOpenSlot(tournamentId: string) {
   return useMutation({
     mutationFn: (body: SlotOpen) =>
       unwrap(
-        api.POST("/v1/tournaments/{tournament_id}/slots", {
+        api.POST("/v1/tournaments/{tournament_id}/windows", {
           params: { path: { tournament_id: tournamentId } },
           body,
         }),
@@ -39,8 +39,8 @@ export function useSlot(slotId: string | undefined) {
     queryFn: slotId
       ? () =>
           unwrap(
-            api.GET("/v1/slots/{slot_id}", {
-              params: { path: { slot_id: slotId } },
+            api.GET("/v1/windows/{lineup_window_id}", {
+              params: { path: { lineup_window_id: slotId } },
             }),
           )
       : skipToken,
@@ -54,8 +54,8 @@ export function useUpdateSlot(tournamentId: string, slotId: string) {
   return useMutation({
     mutationFn: (body: SlotUpdate) =>
       unwrap(
-        api.PATCH("/v1/slots/{slot_id}", {
-          params: { path: { slot_id: slotId } },
+        api.PATCH("/v1/windows/{lineup_window_id}", {
+          params: { path: { lineup_window_id: slotId } },
           body,
         }),
       ),
@@ -75,8 +75,8 @@ export function useDeleteSlot(tournamentId: string, slotId: string) {
   return useMutation({
     mutationFn: () =>
       unwrap(
-        api.DELETE("/v1/slots/{slot_id}", {
-          params: { path: { slot_id: slotId } },
+        api.DELETE("/v1/windows/{lineup_window_id}", {
+          params: { path: { lineup_window_id: slotId } },
         }),
       ),
     onSuccess: () => {

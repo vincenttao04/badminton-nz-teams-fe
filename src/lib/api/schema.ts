@@ -176,55 +176,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/tournaments/{tournament_id}/slots": {
+    "/v1/tournaments/{tournament_id}/windows": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Round Slots */
-        get: operations["list_round_slots_v1_tournaments__tournament_id__slots_get"];
+        /** List Lineup Windows */
+        get: operations["list_lineup_windows_v1_tournaments__tournament_id__windows_get"];
         put?: never;
-        /** Open Round Slot */
-        post: operations["open_round_slot_v1_tournaments__tournament_id__slots_post"];
+        /** Open Lineup Window */
+        post: operations["open_lineup_window_v1_tournaments__tournament_id__windows_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/slots/{slot_id}": {
+    "/v1/windows/{lineup_window_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Read Round Slot */
-        get: operations["read_round_slot_v1_slots__slot_id__get"];
+        /** Read Lineup Window */
+        get: operations["read_lineup_window_v1_windows__lineup_window_id__get"];
         put?: never;
         post?: never;
         /**
-         * Delete Round Slot
-         * @description Delete a slot that has not opened yet.
+         * Delete Lineup Window
+         * @description Delete a window that has not opened yet.
          */
-        delete: operations["delete_round_slot_v1_slots__slot_id__delete"];
+        delete: operations["delete_lineup_window_v1_windows__lineup_window_id__delete"];
         options?: never;
         head?: never;
-        /** Update Round Slot */
-        patch: operations["update_round_slot_v1_slots__slot_id__patch"];
+        /** Update Lineup Window */
+        patch: operations["update_lineup_window_v1_windows__lineup_window_id__patch"];
         trace?: never;
     };
-    "/v1/slots/{slot_id}/teams": {
+    "/v1/windows/{lineup_window_id}/teams": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Round Slot Teams */
-        get: operations["list_round_slot_teams_v1_slots__slot_id__teams_get"];
+        /** List Lineup Window Teams */
+        get: operations["list_lineup_window_teams_v1_windows__lineup_window_id__teams_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -278,8 +278,8 @@ export interface paths {
         put?: never;
         /**
          * Submit Lineup Endpoint
-         * @description Record a new version of the team's lineup in a slot (201). A lineup with
-         *     the same matches as the current one creates no version (200).
+         * @description Record a new version of the team's lineup in a Lineup Window (201). A
+         *     lineup with the same matches as the current one creates no version (200).
          */
         post: operations["submit_lineup_endpoint_v1_lineup_submit_post"];
         delete?: never;
@@ -288,7 +288,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/lineup/slots": {
+    "/v1/lineup/windows": {
         parameters: {
             query?: never;
             header?: never;
@@ -296,10 +296,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read Team Slots
-         * @description The round slots the signed-in team can submit to right now.
+         * Read Team Windows
+         * @description The Lineup Windows the signed-in team can submit to right now.
          */
-        get: operations["read_team_slots_v1_lineup_slots_get"];
+        get: operations["read_team_windows_v1_lineup_windows_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -308,7 +308,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/lineup/slots/{slot_id}": {
+    "/v1/lineup/windows/{lineup_window_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -317,9 +317,10 @@ export interface paths {
         };
         /**
          * Read Team Lineup
-         * @description The signed-in team's current lineup in a slot it can submit to now.
+         * @description The signed-in team's current lineup in a Lineup Window it can submit to
+         *     now.
          */
-        get: operations["read_team_lineup_v1_lineup_slots__slot_id__get"];
+        get: operations["read_team_lineup_v1_lineup_windows__lineup_window_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -328,15 +329,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/slots/{slot_id}/submissions": {
+    "/v1/windows/{lineup_window_id}/submissions": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Read Slot Submissions */
-        get: operations["read_slot_submissions_v1_slots__slot_id__submissions_get"];
+        /** Read Window Submissions */
+        get: operations["read_window_submissions_v1_windows__lineup_window_id__submissions_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -517,18 +518,8 @@ export interface components {
             /** Entry Count */
             entry_count: number;
         };
-        /** DashboardResponse */
-        DashboardResponse: {
-            /**
-             * Tournament Id
-             * Format: uuid
-             */
-            tournament_id: string;
-            /** Slots */
-            slots: components["schemas"]["DashboardSlot"][];
-        };
-        /** DashboardSlot */
-        DashboardSlot: {
+        /** DashboardLineupWindow */
+        DashboardLineupWindow: {
             /**
              * Id
              * Format: uuid
@@ -536,7 +527,7 @@ export interface components {
             id: string;
             /** Description */
             description: string | null;
-            status: components["schemas"]["RoundSlotStatus"];
+            status: components["schemas"]["LineupWindowStatus"];
             /**
              * Opens At
              * Format: date-time
@@ -546,6 +537,16 @@ export interface components {
             closes_at: string | null;
             /** Submissions */
             submissions: components["schemas"]["SubmissionSummary"][];
+        };
+        /** DashboardResponse */
+        DashboardResponse: {
+            /**
+             * Tournament Id
+             * Format: uuid
+             */
+            tournament_id: string;
+            /** Windows */
+            windows: components["schemas"]["DashboardLineupWindow"][];
         };
         /**
          * Event
@@ -594,10 +595,10 @@ export interface components {
              */
             id: string;
             /**
-             * Round Slot Id
+             * Lineup Window Id
              * Format: uuid
              */
-            round_slot_id: string;
+            lineup_window_id: string;
             /**
              * Team Id
              * Format: uuid
@@ -662,10 +663,10 @@ export interface components {
         /** LineupSubmitRequest */
         LineupSubmitRequest: {
             /**
-             * Round Slot Id
+             * Lineup Window Id
              * Format: uuid
              */
-            round_slot_id: string;
+            lineup_window_id: string;
             /** Entries */
             entries?: components["schemas"]["LineupEntryInput"][];
         };
@@ -677,10 +678,10 @@ export interface components {
              */
             id: string;
             /**
-             * Round Slot Id
+             * Lineup Window Id
              * Format: uuid
              */
-            round_slot_id: string;
+            lineup_window_id: string;
             /**
              * Team Id
              * Format: uuid
@@ -695,6 +696,95 @@ export interface components {
              */
             submitted_at: string;
             result: components["schemas"]["ValidationResult"];
+        };
+        /** LineupWindowOpen */
+        LineupWindowOpen: {
+            /** Description */
+            description?: string | null;
+            /** Opens At */
+            opens_at?: string | null;
+            /** Closes At */
+            closes_at?: string | null;
+            /** Team Ids */
+            team_ids?: string[] | null;
+        };
+        /** LineupWindowResponse */
+        LineupWindowResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Tournament Id
+             * Format: uuid
+             */
+            tournament_id: string;
+            /** Description */
+            description: string | null;
+            status: components["schemas"]["LineupWindowStatus"];
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /** Closes At */
+            closes_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * LineupWindowStatus
+         * @description Whether a Lineup Window is accepting submissions.
+         * @enum {string}
+         */
+        LineupWindowStatus: "open" | "closed";
+        /** LineupWindowSubmissionsResponse */
+        LineupWindowSubmissionsResponse: {
+            /**
+             * Lineup Window Id
+             * Format: uuid
+             */
+            lineup_window_id: string;
+            status: components["schemas"]["LineupWindowStatus"];
+            /** Submissions */
+            submissions: components["schemas"]["SubmissionSummary"][];
+        };
+        /** LineupWindowTeamMember */
+        LineupWindowTeamMember: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** LineupWindowTeamsResponse */
+        LineupWindowTeamsResponse: {
+            /** Admits All */
+            admits_all: boolean;
+            /** Teams */
+            teams: components["schemas"]["LineupWindowTeamMember"][];
+        };
+        /** LineupWindowUpdate */
+        LineupWindowUpdate: {
+            /** Description */
+            description?: string | null;
+            /** Status */
+            status?: "closed" | null;
+            /** Closes At */
+            closes_at?: string | null;
+            /** Team Ids */
+            team_ids?: string[] | null;
         };
         /**
          * ListStatus
@@ -764,100 +854,11 @@ export interface components {
          */
         Role: "technical_official" | "referee" | "system_administrator";
         /**
-         * RoundSlotStatus
-         * @description Whether a round slot is accepting submissions.
-         * @enum {string}
-         */
-        RoundSlotStatus: "open" | "closed";
-        /**
          * Severity
          * @description How serious a finding is. A block fails the check; a flag only warns.
          * @enum {string}
          */
         Severity: "block" | "flag";
-        /** SlotOpen */
-        SlotOpen: {
-            /** Description */
-            description?: string | null;
-            /** Opens At */
-            opens_at?: string | null;
-            /** Closes At */
-            closes_at?: string | null;
-            /** Team Ids */
-            team_ids?: string[] | null;
-        };
-        /** SlotResponse */
-        SlotResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Tournament Id
-             * Format: uuid
-             */
-            tournament_id: string;
-            /** Description */
-            description: string | null;
-            status: components["schemas"]["RoundSlotStatus"];
-            /**
-             * Opens At
-             * Format: date-time
-             */
-            opens_at: string;
-            /** Closes At */
-            closes_at: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** SlotSubmissionsResponse */
-        SlotSubmissionsResponse: {
-            /**
-             * Slot Id
-             * Format: uuid
-             */
-            slot_id: string;
-            status: components["schemas"]["RoundSlotStatus"];
-            /** Submissions */
-            submissions: components["schemas"]["SubmissionSummary"][];
-        };
-        /** SlotTeamMember */
-        SlotTeamMember: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Name */
-            name: string;
-        };
-        /** SlotTeamsResponse */
-        SlotTeamsResponse: {
-            /** Admits All */
-            admits_all: boolean;
-            /** Teams */
-            teams: components["schemas"]["SlotTeamMember"][];
-        };
-        /** SlotUpdate */
-        SlotUpdate: {
-            /** Description */
-            description?: string | null;
-            /** Status */
-            status?: "closed" | null;
-            /** Closes At */
-            closes_at?: string | null;
-            /** Team Ids */
-            team_ids?: string[] | null;
-        };
         /** SubmissionSummary */
         SubmissionSummary: {
             /**
@@ -914,18 +915,8 @@ export interface components {
              */
             submitted_at: string;
         };
-        /** TeamLoginRequest */
-        TeamLoginRequest: {
-            /**
-             * Team Id
-             * Format: uuid
-             */
-            team_id: string;
-            /** Access Code */
-            access_code: string;
-        };
-        /** TeamSlotResponse */
-        TeamSlotResponse: {
+        /** TeamLineupWindowResponse */
+        TeamLineupWindowResponse: {
             /**
              * Id
              * Format: uuid
@@ -944,12 +935,22 @@ export interface components {
             closes_at: string | null;
             lineup: components["schemas"]["TeamLineupSummary"] | null;
         };
-        /** TeamSlotsResponse */
-        TeamSlotsResponse: {
+        /** TeamLineupWindowsResponse */
+        TeamLineupWindowsResponse: {
             /** Tournament Name */
             tournament_name: string;
-            /** Slots */
-            slots: components["schemas"]["TeamSlotResponse"][];
+            /** Windows */
+            windows: components["schemas"]["TeamLineupWindowResponse"][];
+        };
+        /** TeamLoginRequest */
+        TeamLoginRequest: {
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /** Access Code */
+            access_code: string;
         };
         /** TeamSummary */
         TeamSummary: {
@@ -1447,7 +1448,7 @@ export interface operations {
             };
         };
     };
-    list_round_slots_v1_tournaments__tournament_id__slots_get: {
+    list_lineup_windows_v1_tournaments__tournament_id__windows_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1464,7 +1465,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SlotResponse"][];
+                    "application/json": components["schemas"]["LineupWindowResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -1478,7 +1479,7 @@ export interface operations {
             };
         };
     };
-    open_round_slot_v1_tournaments__tournament_id__slots_post: {
+    open_lineup_window_v1_tournaments__tournament_id__windows_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1489,7 +1490,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SlotOpen"];
+                "application/json": components["schemas"]["LineupWindowOpen"];
             };
         };
         responses: {
@@ -1499,7 +1500,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SlotResponse"];
+                    "application/json": components["schemas"]["LineupWindowResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1513,12 +1514,12 @@ export interface operations {
             };
         };
     };
-    read_round_slot_v1_slots__slot_id__get: {
+    read_lineup_window_v1_windows__lineup_window_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                slot_id: string;
+                lineup_window_id: string;
             };
             cookie?: never;
         };
@@ -1530,7 +1531,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SlotResponse"];
+                    "application/json": components["schemas"]["LineupWindowResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1544,12 +1545,12 @@ export interface operations {
             };
         };
     };
-    delete_round_slot_v1_slots__slot_id__delete: {
+    delete_lineup_window_v1_windows__lineup_window_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                slot_id: string;
+                lineup_window_id: string;
             };
             cookie?: never;
         };
@@ -1573,18 +1574,18 @@ export interface operations {
             };
         };
     };
-    update_round_slot_v1_slots__slot_id__patch: {
+    update_lineup_window_v1_windows__lineup_window_id__patch: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                slot_id: string;
+                lineup_window_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SlotUpdate"];
+                "application/json": components["schemas"]["LineupWindowUpdate"];
             };
         };
         responses: {
@@ -1594,7 +1595,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SlotResponse"];
+                    "application/json": components["schemas"]["LineupWindowResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1608,12 +1609,12 @@ export interface operations {
             };
         };
     };
-    list_round_slot_teams_v1_slots__slot_id__teams_get: {
+    list_lineup_window_teams_v1_windows__lineup_window_id__teams_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                slot_id: string;
+                lineup_window_id: string;
             };
             cookie?: never;
         };
@@ -1625,7 +1626,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SlotTeamsResponse"];
+                    "application/json": components["schemas"]["LineupWindowTeamsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1734,7 +1735,7 @@ export interface operations {
             };
         };
     };
-    read_team_slots_v1_lineup_slots_get: {
+    read_team_windows_v1_lineup_windows_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1749,17 +1750,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TeamSlotsResponse"];
+                    "application/json": components["schemas"]["TeamLineupWindowsResponse"];
                 };
             };
         };
     };
-    read_team_lineup_v1_lineup_slots__slot_id__get: {
+    read_team_lineup_v1_lineup_windows__lineup_window_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                slot_id: string;
+                lineup_window_id: string;
             };
             cookie?: never;
         };
@@ -1785,12 +1786,12 @@ export interface operations {
             };
         };
     };
-    read_slot_submissions_v1_slots__slot_id__submissions_get: {
+    read_window_submissions_v1_windows__lineup_window_id__submissions_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                slot_id: string;
+                lineup_window_id: string;
             };
             cookie?: never;
         };
@@ -1802,7 +1803,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SlotSubmissionsResponse"];
+                    "application/json": components["schemas"]["LineupWindowSubmissionsResponse"];
                 };
             };
             /** @description Validation Error */

@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 import { useUpdateSlot } from "@/lib/api/slots";
 
-type Slot = components["schemas"]["DashboardSlot"];
+type Slot = components["schemas"]["DashboardLineupWindow"];
 
 // Closing stops submissions now: the cut-off moves to the moment it closes.
 export function CloseSlotDialog({

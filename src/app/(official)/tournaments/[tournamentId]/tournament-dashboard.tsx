@@ -51,7 +51,7 @@ export function TournamentDashboard({
   if (!tournament.data || !dashboard.data) return <DashboardSkeleton />;
 
   const { name, starts_at, ends_at } = tournament.data;
-  const slots = dashboard.data.slots.map((slot, index) => ({
+  const slots = dashboard.data.windows.map((slot, index) => ({
     ...slot,
     name: slotName(index),
   }));

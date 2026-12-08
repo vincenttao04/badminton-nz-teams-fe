@@ -16,7 +16,7 @@ export function TeamHome() {
   if (query.isError) return <ErrorState onRetry={() => query.refetch()} />;
   if (!query.data) return <SkeletonText lines={6} />;
 
-  const { tournament_name, slots } = query.data;
+  const { tournament_name, windows: slots } = query.data;
   return (
     <div className="space-y-6">
       <PageHeader title="Round slots" description={tournament_name} />

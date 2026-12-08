@@ -21,7 +21,7 @@ import {
   type SubmissionSummary,
 } from "@/lib/slots";
 
-type Slot = components["schemas"]["DashboardSlot"];
+type Slot = components["schemas"]["DashboardLineupWindow"];
 
 // Every admitted team's latest submission, teams yet to submit first.
 export function SubmissionsTable({ slot }: { slot: Slot }) {

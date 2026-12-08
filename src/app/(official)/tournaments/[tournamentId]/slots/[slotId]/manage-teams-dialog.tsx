@@ -19,7 +19,7 @@ import type { components } from "@/lib/api/schema";
 import { useUpdateSlot } from "@/lib/api/slots";
 import { admittedTeamIds, teamChoices } from "@/lib/slots";
 
-type Slot = components["schemas"]["DashboardSlot"];
+type Slot = components["schemas"]["DashboardLineupWindow"];
 
 // Changes which teams may submit to an open slot.
 export function ManageTeamsDialog({

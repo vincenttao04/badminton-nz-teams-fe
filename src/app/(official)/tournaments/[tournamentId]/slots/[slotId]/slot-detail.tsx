@@ -55,7 +55,7 @@ export function SlotDetail({
   if (!error && !dashboard.data) return <SkeletonText lines={6} />;
 
   // A 404 (or a slot that is not in this tournament) lands here.
-  const slots = dashboard.data?.slots ?? [];
+  const slots = dashboard.data?.windows ?? [];
   const index = slots.findIndex(({ id }) => id === slotId);
   if (index === -1) {
     return (

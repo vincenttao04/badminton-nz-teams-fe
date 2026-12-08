@@ -15,7 +15,7 @@ import {
 } from "@/lib/slots";
 import { useNow } from "@/lib/use-now";
 
-type Slot = components["schemas"]["DashboardSlot"] & { name: string };
+type Slot = components["schemas"]["DashboardLineupWindow"] & { name: string };
 
 // The current slot in detail: its description and window, how many admitted
 // teams have submitted, the time left to the cut-off while it is open, and the

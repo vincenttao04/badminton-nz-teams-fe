@@ -16,7 +16,7 @@ import type { components } from "@/lib/api/schema";
 import { formatDateTime } from "@/lib/dates";
 import { countSubmissions, reviewSummary } from "@/lib/slots";
 
-type Slot = components["schemas"]["DashboardSlot"] & { name: string };
+type Slot = components["schemas"]["DashboardLineupWindow"] & { name: string };
 
 // Closed slots as history, latest first: a table on a computer, cards on a
 // phone.

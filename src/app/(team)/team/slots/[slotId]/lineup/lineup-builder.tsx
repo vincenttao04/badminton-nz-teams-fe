@@ -47,7 +47,7 @@ const backLink = <BackLink href="/team">Round slots</BackLink>;
 export function LineupBuilder({ slotId }: { slotId: string }) {
   const slots = useTeamSlots();
   const context = useLineupContext();
-  const slot = slots.data?.slots.find(({ id }) => id === slotId);
+  const slot = slots.data?.windows.find(({ id }) => id === slotId);
   const current = useTeamLineup(slot?.lineup ? slotId : undefined);
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
 
@@ -255,7 +255,7 @@ function BuilderForm({
           disabled={!ready || submit.isPending}
           onClick={() =>
             submit.mutate(
-              { round_slot_id: slotId, entries },
+              { lineup_window_id: slotId, entries },
               { onSuccess: onSubmitted },
             )
           }

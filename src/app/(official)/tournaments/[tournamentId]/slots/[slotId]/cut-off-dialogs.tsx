@@ -22,7 +22,7 @@ import { useUpdateSlot } from "@/lib/api/slots";
 import { formatDateTime, fromNzInput, toNzInput } from "@/lib/dates";
 import { admittedTeamIds, teamChoices } from "@/lib/slots";
 
-type Slot = components["schemas"]["DashboardSlot"];
+type Slot = components["schemas"]["DashboardLineupWindow"];
 type TeamChoices = ReturnType<typeof teamChoices>;
 
 const QUICK_ADD_MINUTES = [10, 15, 30];

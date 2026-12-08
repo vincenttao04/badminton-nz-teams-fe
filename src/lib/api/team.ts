@@ -20,7 +20,7 @@ type LineupSubmit = components["schemas"]["LineupSubmitRequest"];
 export function useTeamSlots() {
   return useQuery({
     queryKey: ["team", "slots"],
-    queryFn: () => unwrap(api.GET("/v1/lineup/slots")),
+    queryFn: () => unwrap(api.GET("/v1/lineup/windows")),
     refetchInterval: 30_000,
   });
 }
@@ -41,8 +41,8 @@ export function useTeamLineup(slotId: string | undefined) {
     queryFn: slotId
       ? () =>
           unwrap(
-            api.GET("/v1/lineup/slots/{slot_id}", {
-              params: { path: { slot_id: slotId } },
+            api.GET("/v1/lineup/windows/{lineup_window_id}", {
+              params: { path: { lineup_window_id: slotId } },
             }),
           )
       : skipToken,

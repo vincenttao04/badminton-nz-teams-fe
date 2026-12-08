@@ -72,12 +72,12 @@ export function useDashboard(tournamentId: string | undefined) {
           )
       : skipToken,
     refetchInterval: ({ state }) =>
-      state.data?.slots.some((slot) => slot.status === "open")
+      state.data?.windows.some((slot) => slot.status === "open")
         ? DASHBOARD_REFRESH_MS
         : false,
   });
 
-  const cutOffs = (query.data?.slots ?? []).flatMap((slot) =>
+  const cutOffs = (query.data?.windows ?? []).flatMap((slot) =>
     slot.status === "open" && slot.closes_at
       ? [Date.parse(slot.closes_at)]
       : [],
