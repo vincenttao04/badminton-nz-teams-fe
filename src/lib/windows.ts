@@ -5,21 +5,21 @@ import { formatDateTime } from "@/lib/dates";
 export type SubmissionSummary = components["schemas"]["SubmissionSummary"];
 type LineupStatus = components["schemas"]["LineupStatus"];
 
-// Slots are named by opening order: the first opened is Round Slot 1.
-export function slotName(index: number) {
+// Lineup Windows are named by opening order: the first opened is Round Slot 1.
+export function lineupWindowName(index: number) {
   return `Round Slot ${index + 1}`;
 }
 
 // "Opened 13 Nov 2026, 1:00 PM. Cut-off 13 Nov 2026, 2:30 PM."
 // Says "Opens/Opened" depending on the current time or "No cut-off set".
-export function slotWindow(
-  slot: { opens_at: string; closes_at: string | null },
+export function lineupWindowTimes(
+  lineupWindow: { opens_at: string; closes_at: string | null },
   now: number | null,
 ) {
-  const opensAt = Date.parse(slot.opens_at);
+  const opensAt = Date.parse(lineupWindow.opens_at);
   const opened = now !== null && opensAt > now ? "Opens" : "Opened";
-  const cutOff = slot.closes_at
-    ? `Cut-off ${formatDateTime(slot.closes_at)}.`
+  const cutOff = lineupWindow.closes_at
+    ? `Cut-off ${formatDateTime(lineupWindow.closes_at)}.`
     : "No cut-off set.";
   return `${opened} ${formatDateTime(opensAt)}. ${cutOff}`;
 }
@@ -34,7 +34,7 @@ export function submissionStatus(submission: SubmissionSummary): Status {
     : "outstanding";
 }
 
-// Counts cover the admitted teams only: a team taken off the slot is never
+// Counts cover the admitted teams only: a team taken off the window is never
 // outstanding, even if it submitted before.
 export function countSubmissions(submissions: SubmissionSummary[]) {
   const admitted = submissions.filter((s) => s.admitted);
@@ -57,17 +57,17 @@ export function reviewSummary(counts: ReturnType<typeof countSubmissions>) {
   return parts.length > 0 ? parts.join(", ") : "No lineups";
 }
 
-// A slot's teams in two lists: those in the slot (admitted, or taken off after
+// A window's teams in two lists: those in the window (admitted, or taken off after
 // submitting, so their lineup stays in view) and the rest of the tournament.
 export function splitTeams(submissions: SubmissionSummary[]) {
   return {
-    inSlot: submissions.filter((s) => s.admitted || s.submitted),
-    notInSlot: submissions.filter((s) => !s.admitted && !s.submitted),
+    inWindow: submissions.filter((s) => s.admitted || s.submitted),
+    notInWindow: submissions.filter((s) => !s.admitted && !s.submitted),
   };
 }
 
-// The choices for a slot's team picker: every team in the tournament, the ones
-// the slot admits now, and the ones with a lineup in it.
+// The choices for a window's team picker: every team in the tournament, the ones
+// the window admits now, and the ones with a lineup in it.
 export function teamChoices(submissions: SubmissionSummary[]) {
   const ids = (keep: (s: SubmissionSummary) => boolean) =>
     new Set(submissions.filter(keep).map((s) => s.team_id));
@@ -81,16 +81,20 @@ export function teamChoices(submissions: SubmissionSummary[]) {
   };
 }
 
-// The dashboard's slots: every open slot in full, or the most recent one when
-// none is open. The rest are listed as closed, latest first.
-export function splitSlots<T extends { status: string }>(slots: T[]) {
-  const open = slots.filter((slot) => slot.status === "open");
-  const current = open.length > 0 ? open : slots.slice(-1);
-  const closed = slots.filter((slot) => !current.includes(slot)).reverse();
+// The dashboard's Lineup Windows: every open window in full, or the most recent
+// one when none is open. The rest are listed as closed, latest first.
+export function splitLineupWindows<T extends { status: string }>(
+  lineupWindows: T[],
+) {
+  const open = lineupWindows.filter(({ status }) => status === "open");
+  const current = open.length > 0 ? open : lineupWindows.slice(-1);
+  const closed = lineupWindows
+    .filter((lineupWindow) => !current.includes(lineupWindow))
+    .reverse();
   return { current, closed };
 }
 
-// The team_ids to send for a slot.
+// The team_ids to send for a window.
 export function admittedTeamIds(
   selected: ReadonlySet<string>,
   teamCount: number,

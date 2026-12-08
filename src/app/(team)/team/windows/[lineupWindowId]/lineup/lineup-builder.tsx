@@ -18,7 +18,7 @@ import {
   useLineupContext,
   useSubmitLineup,
   useTeamLineup,
-  useTeamSlots,
+  useTeamLineupWindows,
 } from "@/lib/api/team";
 import { formatDateTime } from "@/lib/dates";
 import type { Event } from "@/lib/events";
@@ -32,7 +32,7 @@ import {
   type Picks,
   type Unit,
 } from "@/lib/lineup";
-import { lineupStatus } from "@/lib/slots";
+import { lineupStatus } from "@/lib/windows";
 
 import { EventPicks } from "./event-picks";
 
@@ -41,17 +41,21 @@ type Submitted = components["schemas"]["LineupSubmitResponse"];
 
 const backLink = <BackLink href="/team">Round slots</BackLink>;
 
-// The team builds its Tie Lineup for an open round slot: every position picked
+// The team builds its Tie Lineup for an open Lineup Window: every position picked
 // from the Approved Team List, checked as it goes, and submitted once the
 // check passes. A lineup already submitted is the starting point for new versions.
-export function LineupBuilder({ slotId }: { slotId: string }) {
-  const slots = useTeamSlots();
+export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
+  const lineupWindows = useTeamLineupWindows();
   const context = useLineupContext();
-  const slot = slots.data?.windows.find(({ id }) => id === slotId);
-  const current = useTeamLineup(slot?.lineup ? slotId : undefined);
+  const lineupWindow = lineupWindows.data?.windows.find(
+    ({ id }) => id === lineupWindowId,
+  );
+  const current = useTeamLineup(
+    lineupWindow?.lineup ? lineupWindowId : undefined,
+  );
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
 
-  const error = slots.error ?? context.error ?? current.error;
+  const error = lineupWindows.error ?? context.error ?? current.error;
   if (error) {
     return (
       <div className="space-y-6">
@@ -59,7 +63,7 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
         <ErrorState
           message={error.message}
           onRetry={() => {
-            slots.refetch();
+            lineupWindows.refetch();
             context.refetch();
             current.refetch();
           }}
@@ -67,10 +71,14 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
       </div>
     );
   }
-  if (!slots.data || !context.data || (slot?.lineup && !current.data)) {
+  if (
+    !lineupWindows.data ||
+    !context.data ||
+    (lineupWindow?.lineup && !current.data)
+  ) {
     return <SkeletonText lines={8} />;
   }
-  if (!slot) {
+  if (!lineupWindow) {
     return (
       <div className="space-y-6">
         {backLink}
@@ -89,12 +97,14 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
         title="Tie Lineup"
         description={
           <>
-            {slot.description ? (
-              <span className="text-foreground block">{slot.description}</span>
+            {lineupWindow.description ? (
+              <span className="text-foreground block">
+                {lineupWindow.description}
+              </span>
             ) : null}
-            {`Round Slot ${slot.number}. ${
-              slot.closes_at
-                ? `Cut-off ${formatDateTime(slot.closes_at)}.`
+            {`Round Slot ${lineupWindow.number}. ${
+              lineupWindow.closes_at
+                ? `Cut-off ${formatDateTime(lineupWindow.closes_at)}.`
                 : "No cut-off set yet."
             }`}
           </>
@@ -121,26 +131,26 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
             </Typography>
           </div>
         </div>
-      ) : slot.lineup ? (
+      ) : lineupWindow.lineup ? (
         <div className="bg-card flex items-center justify-between gap-3 border p-4">
           <div className="space-y-1">
             <Typography variant="h4" as="p">
               Your current lineup
             </Typography>
             <Typography variant="caption" as="p">
-              Version {slot.lineup.version}, submitted{" "}
-              {formatDateTime(slot.lineup.submitted_at)}. Submitting again
-              replaces it.
+              Version {lineupWindow.lineup.version}, submitted{" "}
+              {formatDateTime(lineupWindow.lineup.submitted_at)}. Submitting
+              again replaces it.
             </Typography>
           </div>
-          <StatusBadge status={lineupStatus(slot.lineup.status)} />
+          <StatusBadge status={lineupStatus(lineupWindow.lineup.status)} />
         </div>
       ) : null}
 
       {/* Keyed by version, so the picks restart from each new submission. */}
       <BuilderForm
         key={current.data?.version ?? 0}
-        slotId={slot.id}
+        lineupWindowId={lineupWindow.id}
         context={context.data}
         initial={current.data?.entries ?? []}
         onSubmitted={(result) => {
@@ -153,12 +163,12 @@ export function LineupBuilder({ slotId }: { slotId: string }) {
 }
 
 function BuilderForm({
-  slotId,
+  lineupWindowId,
   context,
   initial,
   onSubmitted,
 }: {
-  slotId: string;
+  lineupWindowId: string;
   context: LineupContext;
   initial: LineupEntry[];
   onSubmitted: (result: Submitted) => void;
@@ -255,7 +265,7 @@ function BuilderForm({
           disabled={!ready || submit.isPending}
           onClick={() =>
             submit.mutate(
-              { lineup_window_id: slotId, entries },
+              { lineup_window_id: lineupWindowId, entries },
               { onSuccess: onSubmitted },
             )
           }

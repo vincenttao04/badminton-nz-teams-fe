@@ -18,24 +18,24 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { components } from "@/lib/api/schema";
-import { useUpdateSlot } from "@/lib/api/slots";
+import { useUpdateLineupWindow } from "@/lib/api/windows";
 import { formatDateTime, fromNzInput, toNzInput } from "@/lib/dates";
-import { admittedTeamIds, teamChoices } from "@/lib/slots";
+import { admittedTeamIds, teamChoices } from "@/lib/windows";
 
-type Slot = components["schemas"]["DashboardLineupWindow"];
+type LineupWindow = components["schemas"]["DashboardLineupWindow"];
 type TeamChoices = ReturnType<typeof teamChoices>;
 
 const QUICK_ADD_MINUTES = [10, 15, 30];
 
-// Moves an open slot's cut-off (or sets one if there is none).
+// Moves an open window's cut-off (or sets one if there is none).
 export function ExtendCutOffDialog({
   tournamentId,
-  slotId,
+  lineupWindowId,
   name,
   cutOff,
 }: {
   tournamentId: string;
-  slotId: string;
+  lineupWindowId: string;
   name: string;
   cutOff: string | null;
 }) {
@@ -58,7 +58,7 @@ export function ExtendCutOffDialog({
         </DialogHeader>
         <CutOffForm
           tournamentId={tournamentId}
-          slotId={slotId}
+          lineupWindowId={lineupWindowId}
           cutOff={cutOff}
           submitLabel={title}
           note="Applies to every admitted team straight away."
@@ -69,14 +69,14 @@ export function ExtendCutOffDialog({
   );
 }
 
-// Reopens a closed slot. Admitted teams are chosen in the same step.
-export function ReopenSlotDialog({
+// Reopens a closed window. Admitted teams are chosen in the same step.
+export function ReopenLineupWindowDialog({
   tournamentId,
-  slot,
+  lineupWindow,
   name,
 }: {
   tournamentId: string;
-  slot: Slot;
+  lineupWindow: LineupWindow;
   name: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -95,11 +95,11 @@ export function ReopenSlotDialog({
         </DialogHeader>
         <CutOffForm
           tournamentId={tournamentId}
-          slotId={slot.id}
+          lineupWindowId={lineupWindow.id}
           cutOff={null}
           submitLabel="Reopen slot"
           note="The slot closes again at the new cut-off."
-          choices={teamChoices(slot.submissions)}
+          choices={teamChoices(lineupWindow.submissions)}
           onDone={() => setOpen(false)}
         />
       </DialogContent>
@@ -112,7 +112,7 @@ export function ReopenSlotDialog({
 // team choices, the admitted teams are saved with it.
 function CutOffForm({
   tournamentId,
-  slotId,
+  lineupWindowId,
   cutOff,
   submitLabel,
   note,
@@ -120,14 +120,14 @@ function CutOffForm({
   onDone,
 }: {
   tournamentId: string;
-  slotId: string;
+  lineupWindowId: string;
   cutOff: string | null;
   submitLabel: string;
   note: string;
   choices?: TeamChoices;
   onDone: () => void;
 }) {
-  const update = useUpdateSlot(tournamentId, slotId);
+  const update = useUpdateLineupWindow(tournamentId, lineupWindowId);
   const [base] = useState(() =>
     Math.max(cutOff ? Date.parse(cutOff) : 0, Date.now()),
   );

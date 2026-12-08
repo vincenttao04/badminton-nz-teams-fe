@@ -5,23 +5,25 @@ import { ErrorState } from "@/components/error-state";
 import { SkeletonText } from "@/components/loading-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { useTeamSlots } from "@/lib/api/team";
+import { useTeamLineupWindows } from "@/lib/api/team";
 
-import { SlotCard } from "./slot-card";
+import { LineupWindowCard } from "./window-card";
 
-// The team's home: the round slot it can submit to or a note that none is open.
+// The team's home: the Lineup Window it can submit to or a note that none is open.
 export function TeamHome() {
-  const query = useTeamSlots();
+  const query = useTeamLineupWindows();
 
   if (query.isError) return <ErrorState onRetry={() => query.refetch()} />;
   if (!query.data) return <SkeletonText lines={6} />;
 
-  const { tournament_name, windows: slots } = query.data;
+  const { tournament_name, windows } = query.data;
   return (
     <div className="space-y-6">
       <PageHeader title="Round slots" description={tournament_name} />
-      {slots.length > 0 ? (
-        slots.map((slot) => <SlotCard key={slot.id} slot={slot} />)
+      {windows.length > 0 ? (
+        windows.map((lineupWindow) => (
+          <LineupWindowCard key={lineupWindow.id} lineupWindow={lineupWindow} />
+        ))
       ) : (
         <EmptyState
           title="No Round Slot is open"

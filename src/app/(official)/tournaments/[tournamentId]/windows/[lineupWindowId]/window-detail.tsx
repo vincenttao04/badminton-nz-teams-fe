@@ -10,22 +10,25 @@ import { StatusBadge } from "@/components/status-badge";
 import { isNotFound } from "@/lib/api/errors";
 import { useDashboard, useTournament } from "@/lib/api/tournaments";
 import { formatDuration } from "@/lib/dates";
-import { slotName, slotWindow } from "@/lib/slots";
+import { lineupWindowName, lineupWindowTimes } from "@/lib/windows";
 import { useNow } from "@/lib/use-now";
 
-import { CloseSlotDialog } from "./close-slot-dialog";
-import { ExtendCutOffDialog, ReopenSlotDialog } from "./cut-off-dialogs";
-import { DeleteSlotDialog } from "./delete-slot-dialog";
+import { CloseLineupWindowDialog } from "./close-window-dialog";
+import {
+  ExtendCutOffDialog,
+  ReopenLineupWindowDialog,
+} from "./cut-off-dialogs";
+import { DeleteLineupWindowDialog } from "./delete-window-dialog";
 import { DescriptionDialog } from "./description-dialog";
 import { ManageTeamsDialog } from "./manage-teams-dialog";
 import { SubmissionsTable } from "./submissions-table";
 
-export function SlotDetail({
+export function LineupWindowDetail({
   tournamentId,
-  slotId,
+  lineupWindowId,
 }: {
   tournamentId: string;
-  slotId: string;
+  lineupWindowId: string;
 }) {
   const tournament = useTournament(tournamentId);
   const dashboard = useDashboard(tournamentId);
@@ -54,9 +57,9 @@ export function SlotDetail({
   }
   if (!error && !dashboard.data) return <SkeletonText lines={6} />;
 
-  // A 404 (or a slot that is not in this tournament) lands here.
-  const slots = dashboard.data?.windows ?? [];
-  const index = slots.findIndex(({ id }) => id === slotId);
+  // A 404 (or a window that is not in this tournament) lands here.
+  const lineupWindows = dashboard.data?.windows ?? [];
+  const index = lineupWindows.findIndex(({ id }) => id === lineupWindowId);
   if (index === -1) {
     return (
       <div className="space-y-6">
@@ -69,32 +72,36 @@ export function SlotDetail({
     );
   }
 
-  const slot = slots[index];
-  const name = slotName(index);
-  const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
+  const lineupWindow = lineupWindows[index];
+  const name = lineupWindowName(index);
+  const closesAt = lineupWindow.closes_at
+    ? Date.parse(lineupWindow.closes_at)
+    : null;
   const countdown =
-    slot.status === "open" && closesAt && now !== null && closesAt > now
+    lineupWindow.status === "open" && closesAt && now !== null && closesAt > now
       ? ` ${formatDuration(closesAt - now)} to cut-off.`
       : "";
-  // A slot that has not opened can be deleted; once open it can only be closed.
-  const upcoming = now !== null && Date.parse(slot.opens_at) > now;
+  // A window that has not opened can be deleted; once open it can only be closed.
+  const upcoming = now !== null && Date.parse(lineupWindow.opens_at) > now;
 
   return (
     <div className="space-y-6">
       {backLink}
       <PageHeader
         title={name}
-        badge={<StatusBadge status={slot.status} />}
+        badge={<StatusBadge status={lineupWindow.status} />}
         description={
           <>
-            {slot.description ? (
-              <span className="text-foreground block">{slot.description}</span>
+            {lineupWindow.description ? (
+              <span className="text-foreground block">
+                {lineupWindow.description}
+              </span>
             ) : null}
-            {`${slotWindow(slot, now)}${countdown}`}
+            {`${lineupWindowTimes(lineupWindow, now)}${countdown}`}
           </>
         }
         actions={
-          slot.status === "open" ? (
+          lineupWindow.status === "open" ? (
             <>
               <RefreshTimer
                 updatedAt={dashboard.dataUpdatedAt}
@@ -102,45 +109,45 @@ export function SlotDetail({
               />
               <ExtendCutOffDialog
                 tournamentId={tournamentId}
-                slotId={slot.id}
+                lineupWindowId={lineupWindow.id}
                 name={name}
-                cutOff={slot.closes_at}
+                cutOff={lineupWindow.closes_at}
               />
               <ManageTeamsDialog
                 tournamentId={tournamentId}
-                slot={slot}
+                lineupWindow={lineupWindow}
                 name={name}
               />
               <DescriptionDialog
                 tournamentId={tournamentId}
-                slotId={slot.id}
+                lineupWindowId={lineupWindow.id}
                 name={name}
-                description={slot.description}
+                description={lineupWindow.description}
               />
               {upcoming ? (
-                <DeleteSlotDialog
+                <DeleteLineupWindowDialog
                   tournamentId={tournamentId}
-                  slotId={slot.id}
+                  lineupWindowId={lineupWindow.id}
                   name={name}
                 />
               ) : (
-                <CloseSlotDialog
+                <CloseLineupWindowDialog
                   tournamentId={tournamentId}
-                  slot={slot}
+                  lineupWindow={lineupWindow}
                   name={name}
                 />
               )}
             </>
           ) : (
-            <ReopenSlotDialog
+            <ReopenLineupWindowDialog
               tournamentId={tournamentId}
-              slot={slot}
+              lineupWindow={lineupWindow}
               name={name}
             />
           )
         }
       />
-      <SubmissionsTable slot={slot} />
+      <SubmissionsTable lineupWindow={lineupWindow} />
     </div>
   );
 }

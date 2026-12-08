@@ -21,19 +21,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { components } from "@/lib/api/schema";
-import { useOpenSlot } from "@/lib/api/slots";
+import { useOpenLineupWindow } from "@/lib/api/windows";
 import { useTournamentTeams } from "@/lib/api/tournaments";
 import { fromNzInput, toNzInput } from "@/lib/dates";
-import { admittedTeamIds, slotName } from "@/lib/slots";
+import { admittedTeamIds, lineupWindowName } from "@/lib/windows";
 
 type Team = components["schemas"]["TeamSummary"];
 
-export function OpenSlotDialog({
+export function OpenLineupWindowDialog({
   tournamentId,
-  slotCount,
+  windowCount,
 }: {
   tournamentId: string;
-  slotCount: number;
+  windowCount: number;
 }) {
   const [open, setOpen] = useState(false);
   const teams = useTournamentTeams(tournamentId);
@@ -47,13 +47,13 @@ export function OpenSlotDialog({
         <DialogHeader>
           <DialogTitle>Open round slot</DialogTitle>
           <DialogDescription>
-            This will be {slotName(slotCount)}. Admitted teams can submit until
-            the cut-off.
+            This will be {lineupWindowName(windowCount)}. Admitted teams can
+            submit until the cut-off.
           </DialogDescription>
         </DialogHeader>
         {/* The form mounts inside the content, so every open starts fresh. */}
         {teams.data ? (
-          <OpenSlotForm
+          <OpenLineupWindowForm
             tournamentId={tournamentId}
             teams={teams.data}
             onOpened={() => setOpen(false)}
@@ -68,7 +68,7 @@ export function OpenSlotDialog({
   );
 }
 
-function OpenSlotForm({
+function OpenLineupWindowForm({
   tournamentId,
   teams,
   onOpened,
@@ -77,7 +77,7 @@ function OpenSlotForm({
   teams: Team[];
   onOpened: () => void;
 }) {
-  const openSlot = useOpenSlot(tournamentId);
+  const openLineupWindow = useOpenLineupWindow(tournamentId);
   const [opensAt] = useState(() => toNzInput(Date.now()));
   const [selected, setSelected] = useState<ReadonlySet<string>>(
     () => new Set(teams.map((team) => team.id)),
@@ -103,7 +103,7 @@ function OpenSlotForm({
       return;
     }
     setFormError(null);
-    openSlot.mutate(
+    openLineupWindow.mutate(
       {
         description: String(form.get("description")).trim() || null,
         opens_at: fromNzInput(opens),
@@ -114,7 +114,7 @@ function OpenSlotForm({
     );
   }
 
-  const error = formError ?? openSlot.error?.message;
+  const error = formError ?? openLineupWindow.error?.message;
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -184,9 +184,9 @@ function OpenSlotForm({
         <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
         <Button
           type="submit"
-          disabled={openSlot.isPending || teams.length === 0}
+          disabled={openLineupWindow.isPending || teams.length === 0}
         >
-          {openSlot.isPending ? "Opening…" : "Open slot"}
+          {openLineupWindow.isPending ? "Opening…" : "Open slot"}
         </Button>
       </DialogFooter>
     </form>

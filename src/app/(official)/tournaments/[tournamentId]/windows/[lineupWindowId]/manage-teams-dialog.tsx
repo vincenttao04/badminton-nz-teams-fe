@@ -16,19 +16,19 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { components } from "@/lib/api/schema";
-import { useUpdateSlot } from "@/lib/api/slots";
-import { admittedTeamIds, teamChoices } from "@/lib/slots";
+import { useUpdateLineupWindow } from "@/lib/api/windows";
+import { admittedTeamIds, teamChoices } from "@/lib/windows";
 
-type Slot = components["schemas"]["DashboardLineupWindow"];
+type LineupWindow = components["schemas"]["DashboardLineupWindow"];
 
-// Changes which teams may submit to an open slot.
+// Changes which teams may submit to an open window.
 export function ManageTeamsDialog({
   tournamentId,
-  slot,
+  lineupWindow,
   name,
 }: {
   tournamentId: string;
-  slot: Slot;
+  lineupWindow: LineupWindow;
   name: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +48,7 @@ export function ManageTeamsDialog({
         {/* Form mounts inside the content; every open starts fresh. */}
         <ManageTeamsForm
           tournamentId={tournamentId}
-          slot={slot}
+          lineupWindow={lineupWindow}
           onSaved={() => setOpen(false)}
         />
       </DialogContent>
@@ -58,15 +58,15 @@ export function ManageTeamsDialog({
 
 function ManageTeamsForm({
   tournamentId,
-  slot,
+  lineupWindow,
   onSaved,
 }: {
   tournamentId: string;
-  slot: Slot;
+  lineupWindow: LineupWindow;
   onSaved: () => void;
 }) {
-  const update = useUpdateSlot(tournamentId, slot.id);
-  const { teams, admitted, submitted } = teamChoices(slot.submissions);
+  const update = useUpdateLineupWindow(tournamentId, lineupWindow.id);
+  const { teams, admitted, submitted } = teamChoices(lineupWindow.submissions);
   const [selected, setSelected] = useState<ReadonlySet<string>>(admitted);
   const [formError, setFormError] = useState<string | null>(null);
 

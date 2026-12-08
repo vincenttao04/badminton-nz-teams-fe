@@ -15,23 +15,23 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
-import { useUpdateSlot } from "@/lib/api/slots";
+import { useUpdateLineupWindow } from "@/lib/api/windows";
 
-type Slot = components["schemas"]["DashboardLineupWindow"];
+type LineupWindow = components["schemas"]["DashboardLineupWindow"];
 
 // Closing stops submissions now: the cut-off moves to the moment it closes.
-export function CloseSlotDialog({
+export function CloseLineupWindowDialog({
   tournamentId,
-  slot,
+  lineupWindow,
   name,
 }: {
   tournamentId: string;
-  slot: Slot;
+  lineupWindow: LineupWindow;
   name: string;
 }) {
   const [open, setOpen] = useState(false);
-  const update = useUpdateSlot(tournamentId, slot.id);
-  const outstanding = slot.submissions
+  const update = useUpdateLineupWindow(tournamentId, lineupWindow.id);
+  const outstanding = lineupWindow.submissions
     .filter((submission) => submission.admitted && !submission.submitted)
     .map((submission) => submission.team_name);
 

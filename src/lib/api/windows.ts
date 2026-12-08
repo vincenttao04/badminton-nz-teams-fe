@@ -11,14 +11,14 @@ import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 
-export type SlotOpen = components["schemas"]["LineupWindowOpen"];
-export type SlotUpdate = components["schemas"]["LineupWindowUpdate"];
+export type LineupWindowOpen = components["schemas"]["LineupWindowOpen"];
+export type LineupWindowUpdate = components["schemas"]["LineupWindowUpdate"];
 
-// Opens a round slot; refreshes everything cached for the tournament.
-export function useOpenSlot(tournamentId: string) {
+// Opens a Lineup Window; refreshes everything cached for the tournament.
+export function useOpenLineupWindow(tournamentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: SlotOpen) =>
+    mutationFn: (body: LineupWindowOpen) =>
       unwrap(
         api.POST("/v1/tournaments/{tournament_id}/windows", {
           params: { path: { tournament_id: tournamentId } },
@@ -32,30 +32,33 @@ export function useOpenSlot(tournamentId: string) {
   });
 }
 
-// One round slot. Waits while the id is not yet known.
-export function useSlot(slotId: string | undefined) {
+// One Lineup Window. Waits while the id is not yet known.
+export function useLineupWindow(lineupWindowId: string | undefined) {
   return useQuery({
-    queryKey: ["slots", slotId],
-    queryFn: slotId
+    queryKey: ["windows", lineupWindowId],
+    queryFn: lineupWindowId
       ? () =>
           unwrap(
             api.GET("/v1/windows/{lineup_window_id}", {
-              params: { path: { lineup_window_id: slotId } },
+              params: { path: { lineup_window_id: lineupWindowId } },
             }),
           )
       : skipToken,
   });
 }
 
-// Closes, reopens, extends, or re-admits teams for a slot, then refreshes the
-// slot and its tournament.
-export function useUpdateSlot(tournamentId: string, slotId: string) {
+// Closes, reopens, extends, or re-admits teams for a window, then refreshes the
+// window and its tournament.
+export function useUpdateLineupWindow(
+  tournamentId: string,
+  lineupWindowId: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: SlotUpdate) =>
+    mutationFn: (body: LineupWindowUpdate) =>
       unwrap(
         api.PATCH("/v1/windows/{lineup_window_id}", {
-          params: { path: { lineup_window_id: slotId } },
+          params: { path: { lineup_window_id: lineupWindowId } },
           body,
         }),
       ),
@@ -64,23 +67,28 @@ export function useUpdateSlot(tournamentId: string, slotId: string) {
         queryClient.invalidateQueries({
           queryKey: ["tournaments", tournamentId],
         }),
-        queryClient.invalidateQueries({ queryKey: ["slots", slotId] }),
+        queryClient.invalidateQueries({
+          queryKey: ["windows", lineupWindowId],
+        }),
       ]),
   });
 }
 
-// Deletes a slot that has not opened, then refreshes its tournament.
-export function useDeleteSlot(tournamentId: string, slotId: string) {
+// Deletes a window that has not opened, then refreshes its tournament.
+export function useDeleteLineupWindow(
+  tournamentId: string,
+  lineupWindowId: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () =>
       unwrap(
         api.DELETE("/v1/windows/{lineup_window_id}", {
-          params: { path: { lineup_window_id: slotId } },
+          params: { path: { lineup_window_id: lineupWindowId } },
         }),
       ),
     onSuccess: () => {
-      queryClient.removeQueries({ queryKey: ["slots", slotId] });
+      queryClient.removeQueries({ queryKey: ["windows", lineupWindowId] });
       void queryClient.invalidateQueries({
         queryKey: ["tournaments", tournamentId],
       });

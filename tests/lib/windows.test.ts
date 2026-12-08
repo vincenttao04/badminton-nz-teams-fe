@@ -4,15 +4,15 @@ import {
   admittedTeamIds,
   countSubmissions,
   lineupStatus,
+  lineupWindowName,
+  lineupWindowTimes,
   reviewSummary,
-  slotName,
-  slotWindow,
-  splitSlots,
+  splitLineupWindows,
   splitTeams,
   teamChoices,
   submissionStatus,
   type SubmissionSummary,
-} from "@/lib/slots";
+} from "@/lib/windows";
 
 function submission(
   lineup_status: SubmissionSummary["lineup_status"],
@@ -31,38 +31,38 @@ function submission(
   };
 }
 
-describe("slotName", () => {
-  it("numbers slots from 1 in opening order", () => {
-    expect(slotName(0)).toBe("Round Slot 1");
+describe("lineupWindowName", () => {
+  it("numbers windows from 1 in opening order", () => {
+    expect(lineupWindowName(0)).toBe("Round Slot 1");
   });
 });
 
-describe("slotWindow", () => {
-  const slot = {
+describe("lineupWindowTimes", () => {
+  const lineupWindow = {
     opens_at: "2026-11-13T00:00:00Z",
     closes_at: "2026-11-13T01:30:00Z",
   };
 
-  it("says Opened once the slot has opened", () => {
-    expect(slotWindow(slot, Date.parse("2026-11-13T00:30:00Z"))).toBe(
-      "Opened 13 Nov 2026, 1:00 PM. Cut-off 13 Nov 2026, 2:30 PM.",
-    );
+  it("says Opened once the window has opened", () => {
+    expect(
+      lineupWindowTimes(lineupWindow, Date.parse("2026-11-13T00:30:00Z")),
+    ).toBe("Opened 13 Nov 2026, 1:00 PM. Cut-off 13 Nov 2026, 2:30 PM.");
   });
 
-  it("says Opens before the slot opens", () => {
-    expect(slotWindow(slot, Date.parse("2026-11-12T23:00:00Z"))).toMatch(
-      /^Opens /,
-    );
+  it("says Opens before the window opens", () => {
+    expect(
+      lineupWindowTimes(lineupWindow, Date.parse("2026-11-12T23:00:00Z")),
+    ).toMatch(/^Opens /);
   });
 
   it("says Opened while the current time is unknown", () => {
-    expect(slotWindow(slot, null)).toMatch(/^Opened /);
+    expect(lineupWindowTimes(lineupWindow, null)).toMatch(/^Opened /);
   });
 
   it("says when no cut-off is set", () => {
-    expect(slotWindow({ ...slot, closes_at: null }, null)).toMatch(
-      /No cut-off set\.$/,
-    );
+    expect(
+      lineupWindowTimes({ ...lineupWindow, closes_at: null }, null),
+    ).toMatch(/No cut-off set\.$/);
   });
 });
 
@@ -119,36 +119,46 @@ describe("admittedTeamIds", () => {
   });
 });
 
-describe("splitSlots", () => {
-  const slot = (id: string, status: "open" | "closed") => ({ id, status });
+describe("splitLineupWindows", () => {
+  const lineupWindow = (id: string, status: "open" | "closed") => ({
+    id,
+    status,
+  });
 
-  it("shows every open slot and lists the rest as closed, latest first", () => {
-    const slots = [slot("1", "closed"), slot("2", "closed"), slot("3", "open")];
-    const { current, closed } = splitSlots(slots);
+  it("shows every open window and lists the rest as closed, latest first", () => {
+    const lineupWindows = [
+      lineupWindow("1", "closed"),
+      lineupWindow("2", "closed"),
+      lineupWindow("3", "open"),
+    ];
+    const { current, closed } = splitLineupWindows(lineupWindows);
     expect(current.map(({ id }) => id)).toEqual(["3"]);
     expect(closed.map(({ id }) => id)).toEqual(["2", "1"]);
   });
 
-  it("shows the most recent slot when none is open, and lists it only once", () => {
-    const slots = [slot("1", "closed"), slot("2", "closed")];
-    const { current, closed } = splitSlots(slots);
+  it("shows the most recent window when none is open, and lists it only once", () => {
+    const lineupWindows = [
+      lineupWindow("1", "closed"),
+      lineupWindow("2", "closed"),
+    ];
+    const { current, closed } = splitLineupWindows(lineupWindows);
     expect(current.map(({ id }) => id)).toEqual(["2"]);
     expect(closed.map(({ id }) => id)).toEqual(["1"]);
   });
 
-  it("shows nothing for a tournament with no slots", () => {
-    expect(splitSlots([])).toEqual({ current: [], closed: [] });
+  it("shows nothing for a tournament with no windows", () => {
+    expect(splitLineupWindows([])).toEqual({ current: [], closed: [] });
   });
 });
 
 describe("splitTeams", () => {
-  it("keeps a team taken off the slot with its lineup, and lists the rest apart", () => {
+  it("keeps a team taken off the window with its lineup, and lists the rest apart", () => {
     const admitted = submission(null);
     const takenOff = submission("submitted", false);
     const other = submission(null, false);
-    const { inSlot, notInSlot } = splitTeams([admitted, takenOff, other]);
-    expect(inSlot).toEqual([admitted, takenOff]);
-    expect(notInSlot).toEqual([other]);
+    const { inWindow, notInWindow } = splitTeams([admitted, takenOff, other]);
+    expect(inWindow).toEqual([admitted, takenOff]);
+    expect(notInWindow).toEqual([other]);
   });
 });
 
