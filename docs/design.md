@@ -14,8 +14,8 @@ Non-negotiables:
 
 Two roles, two contexts.
 
-- **Officials** (Technical Officials) run tournaments from a venue under time pressure, reading tables of teams and lineups. Their screens (dashboard, slot detail, lineup review) are data dense and mainly used on a computer: optimise for glanceability, density, speed.
-- **Teams** (managers, coaches) build and submit a lineup, usually on a phone at the venue. Their screens (my slots, builder) are mobile first and adaptive: optimise for large touch targets, one action at a time, forgiveness.
+- **Officials** (Technical Officials) run tournaments from a venue under time pressure, reading tables of teams and lineups. Their screens (dashboard, Lineup Window detail, lineup review) are data dense and mainly used on a computer: optimise for glanceability, density, speed.
+- **Teams** (managers, coaches) build and submit a lineup, usually on a phone at the venue. Their screens (my Lineup Windows, builder) are mobile first and adaptive: optimise for large touch targets, one action at a time, forgiveness.
 
 When a rule differs by area, it says so.
 
@@ -127,8 +127,8 @@ Base 4px; use the Tailwind scale (`1`=4 to `12`=48). Conventions:
 
 Mobile first. Tailwind breakpoints (sm 640, md 768, lg 1024, xl 1280). Responsiveness (adapting one piece of content to the current viewport) is separate from the shell width (how wide content may get on a large screen). Every component is responsive in both areas; the shell only caps and frames by content type.
 
-- **Official area** (dashboard, slot detail, lineup review): built for lg and up, data tables, multi-column; below md, tables collapse to stacked cards, never sideways scroll. Container max about 1200px.
-- **Team area** (my slots, builder, submit): a single centred column capped at about 480px on every screen (a form reads best narrow, even on desktop), full width with small gutters on a phone. One primary action, a sticky bottom bar for Submit. 44px touch targets. This is a narrow desktop column, not a phone-only view.
+- **Official area** (dashboard, Lineup Window detail, lineup review): built for lg and up, data tables, multi-column; below md, tables collapse to stacked cards, never sideways scroll. Container max about 1200px.
+- **Team area** (my Lineup Windows, builder, submit): a single centred column capped at about 480px on every screen (a form reads best narrow, even on desktop), full width with small gutters on a phone. One primary action, a sticky bottom bar for Submit. 44px touch targets. This is a narrow desktop column, not a phone-only view.
 - **Forms**: max about 480 to 560px, single column, labels above fields.
 - **App shell**: a `NavBar` with brand, identity, sign out, and the theme toggle, added by each area layout (not the root layout, so auth routes stay shell-free). Officials get nav in the bar; the team shell stays minimal.
 
@@ -174,10 +174,10 @@ Built on the primitives; each is the single source for its concern.
 - **StatusBadge**: the only place a status maps to a colour, label, and icon (section 10).
 - **FindingList** and **FindingItem**: the only place severity maps to style. Renders a ValidationResult; each finding shows a severity icon and colour (block red, flag amber), the message, the how-to-fix text, and the location. Never colour alone.
 - **EmptyState**, **ErrorState**, **SkeletonText** / **TableSkeleton**: the shared loading, empty, and error states (section 7).
-- **SubmissionsTable**: each team in the slot with status badge, version, time; outstanding first. A team removed after submitting keeps its row, marked Not admitted. The tournament's other teams are listed apart. Cards on mobile.
+- **SubmissionsTable**: each team in the Lineup Window with status badge, version, time; outstanding first. A team removed after submitting keeps its row, marked Not admitted. The tournament's other teams are listed apart. Cards on mobile.
 - **LineupLayout** (read): entries in canonical event order (section 10), laid out as entered into Tournament Software.
 - **Lineup builder** (`EventPicks`): one dropdown per position listing the event's approved units in Approved Team List order (a player, or a pair on two lines). A player picked elsewhere in the event shows "Position N"; picking them again moves them.
-- **RefreshTimer**: on official pages while a slot is open. A ring empties over the 30 second refresh, inside a Refresh button; hover shows the last update time.
+- **RefreshTimer**: on official pages while a Lineup Window is open. A ring empties over the 30 second refresh, inside a Refresh button; hover shows the last update time.
 - **TieFormatSummary**: matches required per event.
 
 ## 6. Patterns
@@ -188,7 +188,7 @@ Built on the primitives; each is the single source for its concern.
 
 - 422 on a form: inline on the field, or an Alert above the form if not field specific.
 - 422 on a lineup check or submit: render the ValidationResult via FindingList. This is the heart of the product; give it room.
-- 409 (slot closed, slot not opened yet, slot already opened): a toast or inline message in plain words.
+- 409 (Lineup Window closed, not opened yet, or already opened): a toast or inline message in plain words.
 - 401: redirect to the matching sign-in.
 - 403: the action should already be hidden for the role; if reached, show a short "no permission" and do not retry.
 
@@ -196,9 +196,9 @@ Built on the primitives; each is the single source for its concern.
 
 **Status**: always StatusBadge; never a raw status string or a bare colour dot.
 
-**Confirmations**: destructive or irreversible actions (close a slot, delete a slot) use AlertDialog with a clear verb. Reversible actions need no confirm.
+**Confirmations**: destructive or irreversible actions (close a Lineup Window, delete a Lineup Window) use AlertDialog with a clear verb. Reversible actions need no confirm.
 
-**Slot actions**: a slot that has not opened offers Delete; an open slot offers Close (sets the cut-off to now), Extend cut-off, Manage teams, and Edit description; a closed slot offers only Reopen, with a new cut-off and the admitted teams.
+**Lineup Window actions**: a Lineup Window that has not opened offers Delete; an open Lineup Window offers Close (sets the cut-off to now), Extend cut-off, Manage teams, and Edit description; a closed Lineup Window offers only Reopen, with a new cut-off and the admitted teams.
 
 ## 7. States
 
@@ -222,13 +222,13 @@ Every data view handles four states:
 ## 9. Content and formatting
 
 - Terse, plain language.
-- Buttons are verbs: Open slot, Close, Delete, Extend cut-off, Reopen, Refresh, Submit lineup.
-- Use domain terms exactly: Tie, Round Slot, Approved Team List, Event, Tie Lineup, cut-off. No synonyms.
+- Buttons are verbs: Open Lineup Window, Close, Delete, Extend cut-off, Reopen, Refresh, Submit lineup.
+- Use domain terms exactly: Tie, Lineup Window, Approved Team List, Event, Tie Lineup, cut-off. No synonyms.
 - Dates and times in the NZ style and the venue zone (Pacific/Auckland): `d MMM yyyy, h:mm a` (for example `11 Nov 2026, 2:30 PM`). Tabular figures for numbers.
 
 ## 10. Domain to UI mapping
 
-**Slot status**
+**Lineup Window status**
 
 | Status | Label | Style |
 | --- | --- | --- |
@@ -237,7 +237,7 @@ Every data view handles four states:
 
 **Lineup status**
 
-The rules engine is the final check for now, so a lineup that passes shows as Approved (`lineupStatus` in `lib/slots.ts`).
+The rules engine is the final check for now, so a lineup that passes shows as Approved (`lineupStatus` in `lib/windows.ts`).
 
 | Status | Label | Style |
 | --- | --- | --- |
@@ -278,7 +278,7 @@ Deferred until the relevant milestone:
 - Data-visualisation tokens (`--chart-1` to `--chart-5`) and a charting system, for reporting screens.
 - Dark-mode palette fine-tuning (the token architecture and the toggle are already in place).
 - A fuller motion and transition system.
-- Notification UI (team slot-opening alerts, reminders), with any future notification stories.
+- Notification UI (team Lineup Window opening alerts, reminders), with any future notification stories.
 - Print and export styling for an approved lineup.
 - Official review actions (Approve, Flag, Mark copied).
 - Full tonal ramps (50 to 900) per hue, added as components demand steps.
