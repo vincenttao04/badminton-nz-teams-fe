@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import type { components } from "@/lib/api/schema";
 import { useUpdateLineupWindow } from "@/lib/api/windows";
-import { admittedTeamIds, teamChoices } from "@/lib/windows";
+import { teamChoices } from "@/lib/windows";
 
 type LineupWindow = components["schemas"]["DashboardLineupWindow"];
 
@@ -77,10 +77,7 @@ function ManageTeamsForm({
       return;
     }
     setFormError(null);
-    update.mutate(
-      { team_ids: admittedTeamIds(selected, teams.length) },
-      { onSuccess: onSaved },
-    );
+    update.mutate({ team_ids: Array.from(selected) }, { onSuccess: onSaved });
   }
 
   const error = formError ?? update.error?.message;

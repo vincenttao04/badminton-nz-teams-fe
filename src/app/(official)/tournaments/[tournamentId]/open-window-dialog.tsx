@@ -24,11 +24,7 @@ import type { components } from "@/lib/api/schema";
 import { useOpenLineupWindow } from "@/lib/api/windows";
 import { useTournamentTeams } from "@/lib/api/tournaments";
 import { fromNzInput } from "@/lib/dates";
-import {
-  admittedTeamIds,
-  openWindowDefaults,
-  openWindowTimesError,
-} from "@/lib/windows";
+import { openWindowDefaults, openWindowTimesError } from "@/lib/windows";
 
 type Team = components["schemas"]["TeamSummary"];
 
@@ -105,7 +101,7 @@ function OpenLineupWindowForm({
         description: String(form.get("description")).trim() || null,
         opens_at: fromNzInput(opens),
         closes_at: fromNzInput(closes),
-        team_ids: admittedTeamIds(selected, teams.length),
+        team_ids: Array.from(selected),
       },
       { onSuccess: onOpened },
     );

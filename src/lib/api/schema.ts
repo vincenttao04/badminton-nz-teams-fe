@@ -715,7 +715,7 @@ export interface components {
              */
             closes_at: string;
             /** Team Ids */
-            team_ids?: string[] | null;
+            team_ids: string[];
         };
         /** LineupWindowResponse */
         LineupWindowResponse: {
@@ -782,8 +782,6 @@ export interface components {
         };
         /** LineupWindowTeamsResponse */
         LineupWindowTeamsResponse: {
-            /** Admits All */
-            admits_all: boolean;
             /** Teams */
             teams: components["schemas"]["LineupWindowTeamMember"][];
         };

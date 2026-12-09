@@ -123,11 +123,3 @@ export function openWindowTimesError(
   }
   return null;
 }
-
-// The team_ids to send for a window.
-export function admittedTeamIds(
-  selected: ReadonlySet<string>,
-  teamCount: number,
-) {
-  return selected.size === teamCount ? [] : Array.from(selected); // empty array means "all teams"
-}

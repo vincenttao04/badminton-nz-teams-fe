@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import type { components } from "@/lib/api/schema";
 import { useUpdateLineupWindow } from "@/lib/api/windows";
 import { formatDateTime, fromNzInput, toNzInput } from "@/lib/dates";
-import { admittedTeamIds, teamChoices } from "@/lib/windows";
+import { teamChoices } from "@/lib/windows";
 
 type LineupWindow = components["schemas"]["DashboardLineupWindow"];
 type TeamChoices = ReturnType<typeof teamChoices>;
@@ -149,7 +149,7 @@ function CutOffForm({
       choices
         ? {
             closes_at: closesAt,
-            team_ids: admittedTeamIds(selected, choices.teams.length),
+            team_ids: Array.from(selected),
           }
         : { closes_at: closesAt },
       { onSuccess: onDone },

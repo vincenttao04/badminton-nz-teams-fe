@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { fromNzInput } from "@/lib/dates";
 import {
-  admittedTeamIds,
   countSubmissions,
   CUT_OFF_AFTER_OPENING_MINUTES,
   lineupStatus,
@@ -163,16 +162,6 @@ describe("openWindowTimesError", () => {
     expect(
       openWindowTimesError("2026-11-13T12:00", "2026-11-13T13:00", now),
     ).toBe("The cut-off must be in the future.");
-  });
-});
-
-describe("admittedTeamIds", () => {
-  it("sends an empty list when every team is admitted", () => {
-    expect(admittedTeamIds(new Set(["a", "b"]), 2)).toEqual([]);
-  });
-
-  it("sends the chosen teams otherwise", () => {
-    expect(admittedTeamIds(new Set(["a"]), 2)).toEqual(["a"]);
   });
 });
 
