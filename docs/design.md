@@ -198,7 +198,7 @@ Built on the primitives; each is the single source for its concern.
 
 **Confirmations**: destructive or irreversible actions (close a Lineup Window, delete a Lineup Window) use AlertDialog with a clear verb. Reversible actions need no confirm.
 
-**Open Lineup Window form**: the opening time and the cut-off are both required. The form starts with the opening time 10 minutes from now and the cut-off 2 hours after it (`OPENS_IN_MINUTES` and `CUT_OFF_AFTER_OPENING_MINUTES` in `src/lib/windows.ts`); these only fill the form in, and the official can change either.
+**Open Lineup Window form**: the opening time and the cut-off are both required. The form starts with the opening time 10 minutes from now and the cut-off 2 hours after it (`OPENS_IN_MINUTES` and `CUT_OFF_AFTER_OPENING_MINUTES` in `src/lib/windows.ts`); these only fill the form in, and the official can change either. Every team starts ticked; at least one team must be admitted, here and in Manage teams and Reopen, and the window admits exactly the teams ticked.
 
 **Lineup Window actions**: a Lineup Window that has not opened offers Delete; an open Lineup Window offers Close (sets the cut-off to now), Extend cut-off, Manage teams, and Edit description; a closed Lineup Window offers only Reopen, with a new cut-off and the admitted teams.
 
