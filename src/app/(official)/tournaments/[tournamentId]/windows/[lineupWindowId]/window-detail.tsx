@@ -74,11 +74,9 @@ export function LineupWindowDetail({
 
   const lineupWindow = lineupWindows[index];
   const name = lineupWindowName(index);
-  const closesAt = lineupWindow.closes_at
-    ? Date.parse(lineupWindow.closes_at)
-    : null;
+  const closesAt = Date.parse(lineupWindow.closes_at);
   const countdown =
-    lineupWindow.status === "open" && closesAt && now !== null && closesAt > now
+    lineupWindow.status === "open" && now !== null && closesAt > now
       ? ` ${formatDuration(closesAt - now)} to cut-off.`
       : "";
   // A window that has not opened can be deleted; once open it can only be closed.

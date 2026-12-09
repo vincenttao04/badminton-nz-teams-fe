@@ -27,7 +27,7 @@ type TeamChoices = ReturnType<typeof teamChoices>;
 
 const QUICK_ADD_MINUTES = [10, 15, 30];
 
-// Moves an open window's cut-off (or sets one if there is none).
+// Moves an open window's cut-off.
 export function ExtendCutOffDialog({
   tournamentId,
   lineupWindowId,
@@ -37,30 +37,26 @@ export function ExtendCutOffDialog({
   tournamentId: string;
   lineupWindowId: string;
   name: string;
-  cutOff: string | null;
+  cutOff: string;
 }) {
   const [open, setOpen] = useState(false);
-  const title = cutOff ? "Extend cut-off" : "Set cut-off";
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" />}>
-        {title}
+        Extend cut-off
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle>Extend cut-off</DialogTitle>
           <DialogDescription>
-            {name}.{" "}
-            {cutOff
-              ? `Current cut-off ${formatDateTime(cutOff)}.`
-              : "No cut-off is set."}
+            {name}. Current cut-off {formatDateTime(cutOff)}.
           </DialogDescription>
         </DialogHeader>
         <CutOffForm
           tournamentId={tournamentId}
           lineupWindowId={lineupWindowId}
           cutOff={cutOff}
-          submitLabel={title}
+          submitLabel="Extend cut-off"
           note="Applies to every admitted team straight away."
           onDone={() => setOpen(false)}
         />
@@ -108,7 +104,7 @@ export function ReopenLineupWindowDialog({
 }
 
 // A new cut-off, typed or picked with quick adds. The quick adds count from
-// the current cut-off, or from now if there is none or it has passed. With
+// the current cut-off, or from now when reopening or once it has passed. With
 // team choices, the admitted teams are saved with it.
 function CutOffForm({
   tournamentId,

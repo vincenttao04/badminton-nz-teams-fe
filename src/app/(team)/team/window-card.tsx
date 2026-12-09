@@ -22,9 +22,7 @@ export function LineupWindowCard({
   lineupWindow: TeamLineupWindow;
 }) {
   const now = useNow();
-  const closesAt = lineupWindow.closes_at
-    ? Date.parse(lineupWindow.closes_at)
-    : null;
+  const closesAt = Date.parse(lineupWindow.closes_at);
   const headingId = `window-${lineupWindow.id}`;
 
   return (
@@ -50,12 +48,12 @@ export function LineupWindowCard({
         <Row
           label="Cut-off"
           hint={
-            closesAt && now !== null && closesAt > now
+            now !== null && closesAt > now
               ? `in ${formatDuration(closesAt - now)}`
               : undefined
           }
         >
-          {closesAt ? formatDateTime(closesAt) : "Not set yet"}
+          {formatDateTime(closesAt)}
         </Row>
         <Row
           label="Your Tie Lineup"

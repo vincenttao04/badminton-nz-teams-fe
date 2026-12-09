@@ -102,11 +102,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
                 {lineupWindow.description}
               </span>
             ) : null}
-            {`Lineup Window ${lineupWindow.number}. ${
-              lineupWindow.closes_at
-                ? `Cut-off ${formatDateTime(lineupWindow.closes_at)}.`
-                : "No cut-off set yet."
-            }`}
+            {`Lineup Window ${lineupWindow.number}. Cut-off ${formatDateTime(lineupWindow.closes_at)}.`}
           </>
         }
       />

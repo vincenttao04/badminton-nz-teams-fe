@@ -34,9 +34,7 @@ export function ClosedLineupWindows({
     return {
       ...lineupWindow,
       href: `/tournaments/${tournamentId}/windows/${lineupWindow.id}`,
-      cutOff: lineupWindow.closes_at
-        ? formatDateTime(lineupWindow.closes_at)
-        : "None",
+      cutOff: formatDateTime(lineupWindow.closes_at),
       submitted: `${counts.submitted} of ${counts.total}`,
       review: reviewSummary(counts),
     };

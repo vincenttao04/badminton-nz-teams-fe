@@ -32,11 +32,9 @@ export function CurrentLineupWindow({
   const now = useNow();
   const counts = countSubmissions(lineupWindow.submissions);
   const { inWindow } = splitTeams(lineupWindow.submissions);
-  const closesAt = lineupWindow.closes_at
-    ? Date.parse(lineupWindow.closes_at)
-    : null;
+  const closesAt = Date.parse(lineupWindow.closes_at);
   const timeLeft =
-    lineupWindow.status === "open" && closesAt && now !== null && closesAt > now
+    lineupWindow.status === "open" && now !== null && closesAt > now
       ? closesAt - now
       : null;
   const headingId = `window-${lineupWindow.id}`;

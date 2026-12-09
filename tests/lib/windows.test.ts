@@ -69,12 +69,6 @@ describe("lineupWindowTimes", () => {
   it("says Opened while the current time is unknown", () => {
     expect(lineupWindowTimes(lineupWindow, null)).toMatch(/^Opened /);
   });
-
-  it("says when no cut-off is set", () => {
-    expect(
-      lineupWindowTimes({ ...lineupWindow, closes_at: null }, null),
-    ).toMatch(/No cut-off set\.$/);
-  });
 });
 
 describe("statuses", () => {

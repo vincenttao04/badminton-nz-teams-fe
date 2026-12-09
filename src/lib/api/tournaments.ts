@@ -79,7 +79,7 @@ export function useDashboard(tournamentId: string | undefined) {
 
   const cutOffs = (query.data?.windows ?? []).flatMap(
     ({ status, closes_at }) =>
-      status === "open" && closes_at ? [Date.parse(closes_at)] : [],
+      status === "open" ? [Date.parse(closes_at)] : [],
   );
   const nextCutOff = cutOffs.length > 0 ? Math.min(...cutOffs) : null;
   const { refetch } = query;

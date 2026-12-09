@@ -11,17 +11,14 @@ export function lineupWindowName(index: number) {
 }
 
 // "Opened 13 Nov 2026, 1:00 PM. Cut-off 13 Nov 2026, 2:30 PM."
-// Says "Opens/Opened" depending on the current time or "No cut-off set".
+// Says "Opens" or "Opened" depending on the current time.
 export function lineupWindowTimes(
-  lineupWindow: { opens_at: string; closes_at: string | null },
+  lineupWindow: { opens_at: string; closes_at: string },
   now: number | null,
 ) {
   const opensAt = Date.parse(lineupWindow.opens_at);
   const opened = now !== null && opensAt > now ? "Opens" : "Opened";
-  const cutOff = lineupWindow.closes_at
-    ? `Cut-off ${formatDateTime(lineupWindow.closes_at)}.`
-    : "No cut-off set.";
-  return `${opened} ${formatDateTime(opensAt)}. ${cutOff}`;
+  return `${opened} ${formatDateTime(opensAt)}. Cut-off ${formatDateTime(lineupWindow.closes_at)}.`;
 }
 
 export function lineupStatus(status: LineupStatus): Status {
