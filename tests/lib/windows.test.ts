@@ -55,6 +55,12 @@ describe("lineupWindowTimes", () => {
     ).toMatch(/^Opens /);
   });
 
+  it("switches from Opens to Opened at the exact opening time", () => {
+    const opensAt = Date.parse(lineupWindow.opens_at);
+    expect(lineupWindowTimes(lineupWindow, opensAt - 1)).toMatch(/^Opens /);
+    expect(lineupWindowTimes(lineupWindow, opensAt)).toMatch(/^Opened /);
+  });
+
   it("says Opened while the current time is unknown", () => {
     expect(lineupWindowTimes(lineupWindow, null)).toMatch(/^Opened /);
   });
@@ -134,6 +140,18 @@ describe("splitLineupWindows", () => {
     const { current, closed } = splitLineupWindows(lineupWindows);
     expect(current.map(({ id }) => id)).toEqual(["3"]);
     expect(closed.map(({ id }) => id)).toEqual(["2", "1"]);
+  });
+
+  it("shows two open windows in opening order and keeps both out of the closed list", () => {
+    const lineupWindows = [
+      lineupWindow("1", "closed"),
+      lineupWindow("2", "open"),
+      lineupWindow("3", "closed"),
+      lineupWindow("4", "open"),
+    ];
+    const { current, closed } = splitLineupWindows(lineupWindows);
+    expect(current.map(({ id }) => id)).toEqual(["2", "4"]);
+    expect(closed.map(({ id }) => id)).toEqual(["3", "1"]);
   });
 
   it("shows the most recent window when none is open, and lists it only once", () => {
