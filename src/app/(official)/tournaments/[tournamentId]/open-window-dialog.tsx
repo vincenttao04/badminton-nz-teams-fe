@@ -23,8 +23,12 @@ import { Label } from "@/components/ui/label";
 import type { components } from "@/lib/api/schema";
 import { useOpenLineupWindow } from "@/lib/api/windows";
 import { useTournamentTeams } from "@/lib/api/tournaments";
-import { fromNzInput, toNzInput } from "@/lib/dates";
-import { admittedTeamIds } from "@/lib/windows";
+import { fromNzInput } from "@/lib/dates";
+import {
+  admittedTeamIds,
+  openWindowDefaults,
+  openWindowTimesError,
+} from "@/lib/windows";
 
 type Team = components["schemas"]["TeamSummary"];
 
@@ -75,7 +79,7 @@ function OpenLineupWindowForm({
   onOpened: () => void;
 }) {
   const openLineupWindow = useOpenLineupWindow(tournamentId);
-  const [opensAt] = useState(() => toNzInput(Date.now()));
+  const [defaults] = useState(() => openWindowDefaults(Date.now()));
   const [selected, setSelected] = useState<ReadonlySet<string>>(
     () => new Set(teams.map((team) => team.id)),
   );
@@ -84,15 +88,11 @@ function OpenLineupWindowForm({
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const opens = String(form.get("opens_at"));
-    const closes = String(form.get("closes_at"));
-    // Input values (yyyy-mm-ddThh:mm) compare correctly as strings.
-    if (closes && closes <= opens) {
-      setFormError("The cut-off must be after the Lineup Window opens.");
-      return;
-    }
-    if (closes && Date.parse(fromNzInput(closes)) <= Date.now()) {
-      setFormError("The cut-off must be in the future.");
+    const opens = String(form.get("opens_at") ?? "");
+    const closes = String(form.get("closes_at") ?? "");
+    const timesError = openWindowTimesError(opens, closes, Date.now());
+    if (timesError) {
+      setFormError(timesError);
       return;
     }
     if (selected.size === 0) {
@@ -104,7 +104,7 @@ function OpenLineupWindowForm({
       {
         description: String(form.get("description")).trim() || null,
         opens_at: fromNzInput(opens),
-        closes_at: closes ? fromNzInput(closes) : null,
+        closes_at: fromNzInput(closes),
         team_ids: admittedTeamIds(selected, teams.length),
       },
       { onSuccess: onOpened },
@@ -121,15 +121,21 @@ function OpenLineupWindowForm({
             id="opens_at"
             name="opens_at"
             type="datetime-local"
-            defaultValue={opensAt}
+            defaultValue={defaults.opensAt}
             required
           />
         </div>
         <div className="space-y-2">
           <Label htmlFor="closes_at">Cut-off</Label>
-          <Input id="closes_at" name="closes_at" type="datetime-local" />
+          <Input
+            id="closes_at"
+            name="closes_at"
+            type="datetime-local"
+            defaultValue={defaults.closesAt}
+            required
+          />
           <Typography variant="caption" as="p">
-            Optional. You can set or extend it later.
+            You can extend it later.
           </Typography>
         </div>
       </div>

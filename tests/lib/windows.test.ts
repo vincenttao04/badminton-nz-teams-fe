@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import { fromNzInput } from "@/lib/dates";
 import {
   admittedTeamIds,
   countSubmissions,
+  CUT_OFF_AFTER_OPENING_MINUTES,
   lineupStatus,
   lineupWindowName,
   lineupWindowTimes,
+  OPENS_IN_MINUTES,
+  openWindowDefaults,
+  openWindowTimesError,
   reviewSummary,
   splitLineupWindows,
   splitTeams,
@@ -112,6 +117,58 @@ describe("countSubmissions and reviewSummary", () => {
       submission(null, false),
     ]);
     expect(counts).toEqual({ total: 1, submitted: 0, approved: 0, flagged: 0 });
+  });
+});
+
+describe("openWindowDefaults", () => {
+  // On a whole minute, so the minute-precision inputs lose nothing.
+  const now = Date.parse("2026-11-13T00:05:00Z");
+
+  it("opens soon and sets the cut-off a fixed time after opening", () => {
+    const { opensAt, closesAt } = openWindowDefaults(now);
+    const opens = Date.parse(fromNzInput(opensAt));
+    const closes = Date.parse(fromNzInput(closesAt));
+    expect(opens - now).toBe(OPENS_IN_MINUTES * 60_000);
+    expect(closes - opens).toBe(CUT_OFF_AFTER_OPENING_MINUTES * 60_000);
+  });
+
+  it("starts with times the form accepts", () => {
+    const { opensAt, closesAt } = openWindowDefaults(now);
+    expect(openWindowTimesError(opensAt, closesAt, now)).toBeNull();
+  });
+});
+
+describe("openWindowTimesError", () => {
+  const now = Date.parse("2026-11-13T00:00:00Z"); // 1:00 PM in New Zealand
+  const opensAt = "2026-11-13T13:10";
+  const closesAt = "2026-11-13T15:10";
+
+  it("accepts a cut-off after the opening time and in the future", () => {
+    expect(openWindowTimesError(opensAt, closesAt, now)).toBeNull();
+  });
+
+  it("requires an opening time", () => {
+    expect(openWindowTimesError("", closesAt, now)).toBe(
+      "Enter the opening time.",
+    );
+  });
+
+  it("requires a cut-off", () => {
+    expect(openWindowTimesError(opensAt, "", now)).toBe("Enter the cut-off.");
+  });
+
+  it("rejects a cut-off at or before the opening time", () => {
+    const message = "The cut-off must be after the Lineup Window opens.";
+    expect(openWindowTimesError(opensAt, opensAt, now)).toBe(message);
+    expect(openWindowTimesError(opensAt, "2026-11-13T13:09", now)).toBe(
+      message,
+    );
+  });
+
+  it("rejects a cut-off that is not in the future", () => {
+    expect(
+      openWindowTimesError("2026-11-13T12:00", "2026-11-13T13:00", now),
+    ).toBe("The cut-off must be in the future.");
   });
 });
 

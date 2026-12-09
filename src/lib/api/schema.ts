@@ -533,8 +533,11 @@ export interface components {
              * Format: date-time
              */
             opens_at: string;
-            /** Closes At */
-            closes_at: string | null;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
             /** Submissions */
             submissions: components["schemas"]["SubmissionSummary"][];
         };
@@ -701,10 +704,16 @@ export interface components {
         LineupWindowOpen: {
             /** Description */
             description?: string | null;
-            /** Opens At */
-            opens_at?: string | null;
-            /** Closes At */
-            closes_at?: string | null;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
             /** Team Ids */
             team_ids?: string[] | null;
         };
@@ -728,8 +737,11 @@ export interface components {
              * Format: date-time
              */
             opens_at: string;
-            /** Closes At */
-            closes_at: string | null;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
             /**
              * Created At
              * Format: date-time
@@ -931,8 +943,11 @@ export interface components {
              * Format: date-time
              */
             opens_at: string;
-            /** Closes At */
-            closes_at: string | null;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
             lineup: components["schemas"]["TeamLineupSummary"] | null;
         };
         /** TeamLineupWindowsResponse */

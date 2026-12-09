@@ -1,6 +1,6 @@
 import type { Status } from "@/components/status-badge";
 import type { components } from "@/lib/api/schema";
-import { formatDateTime } from "@/lib/dates";
+import { formatDateTime, fromNzInput, toNzInput } from "@/lib/dates";
 
 export type SubmissionSummary = components["schemas"]["SubmissionSummary"];
 type LineupStatus = components["schemas"]["LineupStatus"];
@@ -92,6 +92,39 @@ export function splitLineupWindows<T extends { status: string }>(
     .filter((lineupWindow) => !current.includes(lineupWindow))
     .reverse();
   return { current, closed };
+}
+
+// Starting values for the Open Lineup Window form, in minutes. They only fill
+// the form in; the official can change either time before opening.
+export const OPENS_IN_MINUTES = 10;
+export const CUT_OFF_AFTER_OPENING_MINUTES = 120;
+
+// The opening time and cut-off the form starts with, as input values.
+export function openWindowDefaults(now: number) {
+  const opensAt = now + OPENS_IN_MINUTES * 60_000;
+  return {
+    opensAt: toNzInput(opensAt),
+    closesAt: toNzInput(opensAt + CUT_OFF_AFTER_OPENING_MINUTES * 60_000),
+  };
+}
+
+// Why a new window's times cannot be saved, or null when they can. Both are
+// required, and the cut-off must fall after the opening time and in the future.
+export function openWindowTimesError(
+  opensAt: string,
+  closesAt: string,
+  now: number,
+) {
+  if (!opensAt) return "Enter the opening time.";
+  if (!closesAt) return "Enter the cut-off.";
+  // Input values (yyyy-mm-ddThh:mm) compare correctly as strings.
+  if (closesAt <= opensAt) {
+    return "The cut-off must be after the Lineup Window opens.";
+  }
+  if (Date.parse(fromNzInput(closesAt)) <= now) {
+    return "The cut-off must be in the future.";
+  }
+  return null;
 }
 
 // The team_ids to send for a window.
