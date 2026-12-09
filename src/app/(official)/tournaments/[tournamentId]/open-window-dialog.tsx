@@ -24,16 +24,14 @@ import type { components } from "@/lib/api/schema";
 import { useOpenLineupWindow } from "@/lib/api/windows";
 import { useTournamentTeams } from "@/lib/api/tournaments";
 import { fromNzInput, toNzInput } from "@/lib/dates";
-import { admittedTeamIds, lineupWindowName } from "@/lib/windows";
+import { admittedTeamIds } from "@/lib/windows";
 
 type Team = components["schemas"]["TeamSummary"];
 
 export function OpenLineupWindowDialog({
   tournamentId,
-  windowCount,
 }: {
   tournamentId: string;
-  windowCount: number;
 }) {
   const [open, setOpen] = useState(false);
   const teams = useTournamentTeams(tournamentId);
@@ -47,8 +45,7 @@ export function OpenLineupWindowDialog({
         <DialogHeader>
           <DialogTitle>Open Lineup Window</DialogTitle>
           <DialogDescription>
-            This will be {lineupWindowName(windowCount)}. Admitted teams can
-            submit until the cut-off.
+            Admitted teams can submit until the cut-off.
           </DialogDescription>
         </DialogHeader>
         {/* The form mounts inside the content, so every open starts fresh. */}

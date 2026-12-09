@@ -78,10 +78,7 @@ export function TournamentDashboard({
                 onRefresh={() => dashboard.refetch()}
               />
             ) : null}
-            <OpenLineupWindowDialog
-              tournamentId={tournamentId}
-              windowCount={lineupWindows.length}
-            />
+            <OpenLineupWindowDialog tournamentId={tournamentId} />
           </>
         }
       />
