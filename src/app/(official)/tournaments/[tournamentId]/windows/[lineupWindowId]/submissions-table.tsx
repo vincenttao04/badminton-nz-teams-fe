@@ -19,16 +19,20 @@ import {
   splitTeams,
   submissionStatus,
   type SubmissionSummary,
-} from "@/lib/slots";
+} from "@/lib/windows";
 
-type Slot = components["schemas"]["DashboardSlot"];
+type LineupWindow = components["schemas"]["DashboardLineupWindow"];
 
 // Every admitted team's latest submission, teams yet to submit first.
-export function SubmissionsTable({ slot }: { slot: Slot }) {
-  const counts = countSubmissions(slot.submissions);
-  const { inSlot, notInSlot } = splitTeams(slot.submissions);
+export function SubmissionsTable({
+  lineupWindow,
+}: {
+  lineupWindow: LineupWindow;
+}) {
+  const counts = countSubmissions(lineupWindow.submissions);
+  const { inWindow, notInWindow } = splitTeams(lineupWindow.submissions);
   // A stable sort keeps the backend's name order within each group.
-  const rows = [...inSlot].sort(
+  const rows = [...inWindow].sort(
     (a, b) => Number(a.submitted) - Number(b.submitted),
   );
 
@@ -51,7 +55,7 @@ export function SubmissionsTable({ slot }: { slot: Slot }) {
 
         {rows.length === 0 ? (
           <Typography variant="body-sm" className="text-muted-foreground">
-            This slot has no admitted teams.
+            This Lineup Window has no admitted teams.
           </Typography>
         ) : (
           <>
@@ -142,17 +146,17 @@ export function SubmissionsTable({ slot }: { slot: Slot }) {
         )}
       </section>
 
-      {notInSlot.length > 0 ? (
-        <section aria-labelledby="not-in-slot" className="space-y-2">
-          <Typography variant="h3" as="h2" id="not-in-slot">
-            Not in this slot
+      {notInWindow.length > 0 ? (
+        <section aria-labelledby="not-in-window" className="space-y-2">
+          <Typography variant="h3" as="h2" id="not-in-window">
+            Not in this Lineup Window
           </Typography>
           <Typography variant="caption" as="p">
             The tournament&apos;s other teams. Admit them with Manage teams, or
-            when you reopen the slot.
+            when you reopen the Lineup Window.
           </Typography>
           <ul className="bg-card divide-y border">
-            {notInSlot.map((team) => (
+            {notInWindow.map((team) => (
               <li
                 key={team.team_id}
                 className="flex min-h-11 items-center justify-between gap-3 px-4 py-2"
@@ -170,7 +174,7 @@ export function SubmissionsTable({ slot }: { slot: Slot }) {
   );
 }
 
-// A team's lineup status, marked Not admitted if it was taken off the slot.
+// A team's lineup status, marked Not admitted if it was taken off the window.
 function Badges({ row }: { row: SubmissionSummary }) {
   return (
     <span className="flex flex-wrap items-center gap-2">

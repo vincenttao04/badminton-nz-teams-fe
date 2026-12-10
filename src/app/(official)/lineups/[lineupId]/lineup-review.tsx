@@ -12,20 +12,20 @@ import { StatusBadge } from "@/components/status-badge";
 import { Typography } from "@/components/typography";
 import { isNotFound } from "@/lib/api/errors";
 import { useLineup } from "@/lib/api/lineups";
-import { useSlot } from "@/lib/api/slots";
 import { useDashboard } from "@/lib/api/tournaments";
+import { useLineupWindow } from "@/lib/api/windows";
 import { formatDateTime } from "@/lib/dates";
-import { lineupStatus, slotName } from "@/lib/slots";
+import { lineupStatus, lineupWindowName } from "@/lib/windows";
 
 // One team's submitted lineup, read only, with the rules engine's check result
 export function LineupReview({ lineupId }: { lineupId: string }) {
   const lineup = useLineup(lineupId);
-  const slot = useSlot(lineup.data?.round_slot_id);
-  // Gets the slot's name and checks for newer submissions. Loaded separately
+  const lineupWindow = useLineupWindow(lineup.data?.lineup_window_id);
+  // Gets the window's name and checks for newer submissions. Loaded separately
   // so the page can render without waiting for it.
-  const dashboard = useDashboard(slot.data?.tournament_id);
+  const dashboard = useDashboard(lineupWindow.data?.tournament_id);
 
-  const error = lineup.error ?? slot.error;
+  const error = lineup.error ?? lineupWindow.error;
   if (error) {
     return isNotFound(error) ? (
       <EmptyState
@@ -37,19 +37,21 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
       <ErrorState
         onRetry={() => {
           lineup.refetch();
-          slot.refetch();
+          lineupWindow.refetch();
         }}
       />
     );
   }
-  if (!lineup.data || !slot.data) return <SkeletonText lines={8} />;
+  if (!lineup.data || !lineupWindow.data) return <SkeletonText lines={8} />;
 
   const { team_id, team_name, version, submitted_at, copied_at, entries } =
     lineup.data;
   const index =
-    dashboard.data?.slots.findIndex(({ id }) => id === slot.data.id) ?? -1;
-  const current = dashboard.data?.slots[index];
-  const name = current ? slotName(index) : "Round slot";
+    dashboard.data?.windows.findIndex(
+      ({ id }) => id === lineupWindow.data.id,
+    ) ?? -1;
+  const current = dashboard.data?.windows[index];
+  const name = current ? lineupWindowName(index) : "Lineup Window";
   // The team's latest submission, refreshed with the dashboard, shows when a
   // newer version replaces this one.
   const latest = current?.submissions.find((s) => s.team_id === team_id);
@@ -70,7 +72,7 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
   return (
     <div className="space-y-6">
       <BackLink
-        href={`/tournaments/${slot.data.tournament_id}/slots/${slot.data.id}`}
+        href={`/tournaments/${lineupWindow.data.tournament_id}/windows/${lineupWindow.data.id}`}
       >
         {name}
       </BackLink>

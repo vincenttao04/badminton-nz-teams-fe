@@ -30,7 +30,7 @@ export function TournamentList() {
     return (
       <EmptyState
         title="No tournaments yet"
-        description="Create a tournament to start opening round slots."
+        description="Create a tournament to start opening Lineup Windows."
       />
     );
   }

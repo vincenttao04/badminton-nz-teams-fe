@@ -6,7 +6,7 @@ import type { components } from "@/lib/api/schema";
 
 type Team = components["schemas"]["TeamSummary"];
 
-// Ticks the teams admitted to a round slot, with a count and a select all.
+// Ticks the teams admitted to a Lineup Window, with a count and a select all.
 // Teams in `submitted` are marked, so an official sees who has a lineup.
 export function TeamPicker({
   teams,

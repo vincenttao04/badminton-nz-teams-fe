@@ -15,7 +15,7 @@ import type { components } from "@/lib/api/schema";
 
 export type TournamentCreate = components["schemas"]["TournamentCreate"];
 
-// How often officials' pages refresh while a slot is open.
+// How often officials' pages refresh while a Lineup Window is open.
 export const DASHBOARD_REFRESH_MS = 30_000;
 
 // Every tournament. Officials only.
@@ -44,7 +44,7 @@ export function useActiveTournaments() {
   });
 }
 
-// Every slot in a tournament. Waits while the id is not yet known.
+// One tournament.
 export function useTournament(tournamentId: string) {
   return useQuery({
     queryKey: ["tournaments", tournamentId],
@@ -57,9 +57,9 @@ export function useTournament(tournamentId: string) {
   });
 }
 
-// All slots in a tournament and each team's latest submission. Refreshes
-// every 30 seconds while slots are open, and when a cut-off passes. Stops
-// refreshing once all slots are closed.
+// All Lineup Windows in a tournament and each team's latest submission.
+// Refreshes every 30 seconds while windows are open, and when a cut-off passes.
+// Stops refreshing once all windows are closed.
 export function useDashboard(tournamentId: string | undefined) {
   const query = useQuery({
     queryKey: ["tournaments", tournamentId, "dashboard"],
@@ -72,21 +72,20 @@ export function useDashboard(tournamentId: string | undefined) {
           )
       : skipToken,
     refetchInterval: ({ state }) =>
-      state.data?.slots.some((slot) => slot.status === "open")
+      state.data?.windows.some(({ status }) => status === "open")
         ? DASHBOARD_REFRESH_MS
         : false,
   });
 
-  const cutOffs = (query.data?.slots ?? []).flatMap((slot) =>
-    slot.status === "open" && slot.closes_at
-      ? [Date.parse(slot.closes_at)]
-      : [],
+  const cutOffs = (query.data?.windows ?? []).flatMap(
+    ({ status, closes_at }) =>
+      status === "open" ? [Date.parse(closes_at)] : [],
   );
   const nextCutOff = cutOffs.length > 0 ? Math.min(...cutOffs) : null;
   const { refetch } = query;
   useEffect(() => {
     if (nextCutOff === null) return;
-    // A second after the cut-off, so the server agrees the slot has closed.
+    // A second after the cut-off, so the server agrees the window has closed.
     const timer = setTimeout(() => refetch(), nextCutOff - Date.now() + 1000);
     return () => clearTimeout(timer);
   }, [nextCutOff, refetch]);

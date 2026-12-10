@@ -15,12 +15,12 @@ import type { LineupEntry } from "@/lib/lineup";
 
 type LineupSubmit = components["schemas"]["LineupSubmitRequest"];
 
-// The team's tournament name and the round slots it can submit to, numbered as officials see them.
-// Refreshed every 30 seconds, so a slot appears when an official opens it and drops away at its cut-off.
-export function useTeamSlots() {
+// The team's tournament name and the Lineup Windows it can submit to, numbered as officials see them.
+// Refreshed every 30 seconds, so a window appears when an official opens it and drops away at its cut-off.
+export function useTeamLineupWindows() {
   return useQuery({
-    queryKey: ["team", "slots"],
-    queryFn: () => unwrap(api.GET("/v1/lineup/slots")),
+    queryKey: ["team", "windows"],
+    queryFn: () => unwrap(api.GET("/v1/lineup/windows")),
     refetchInterval: 30_000,
   });
 }
@@ -33,16 +33,16 @@ export function useLineupContext() {
   });
 }
 
-// The team's current lineup in a slot it can submit to. Waits while there is
-// no slot to ask about.
-export function useTeamLineup(slotId: string | undefined) {
+// The team's current lineup in a window it can submit to. Waits while there is
+// no window to ask about.
+export function useTeamLineup(lineupWindowId: string | undefined) {
   return useQuery({
-    queryKey: ["team", "slots", slotId, "lineup"],
-    queryFn: slotId
+    queryKey: ["team", "windows", lineupWindowId, "lineup"],
+    queryFn: lineupWindowId
       ? () =>
           unwrap(
-            api.GET("/v1/lineup/slots/{slot_id}", {
-              params: { path: { slot_id: slotId } },
+            api.GET("/v1/lineup/windows/{lineup_window_id}", {
+              params: { path: { lineup_window_id: lineupWindowId } },
             }),
           )
       : skipToken,
@@ -59,7 +59,7 @@ export function useLineupCheck(entries: LineupEntry[]) {
   });
 }
 
-// Submits a lineup, then refreshes the team's slots and lineups.
+// Submits a lineup, then refreshes the team's windows and lineups.
 export function useSubmitLineup() {
   const queryClient = useQueryClient();
   return useMutation({

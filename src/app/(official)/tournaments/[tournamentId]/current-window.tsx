@@ -9,33 +9,35 @@ import type { components } from "@/lib/api/schema";
 import { formatDuration, formatTime } from "@/lib/dates";
 import {
   countSubmissions,
-  slotWindow,
+  lineupWindowTimes,
   splitTeams,
   submissionStatus,
-} from "@/lib/slots";
+} from "@/lib/windows";
 import { useNow } from "@/lib/use-now";
 
-type Slot = components["schemas"]["DashboardSlot"] & { name: string };
+type LineupWindow = components["schemas"]["DashboardLineupWindow"] & {
+  name: string;
+};
 
-// The current slot in detail: its description and window, how many admitted
-// teams have submitted, the time left to the cut-off while it is open, and the
-// latest submission of each team in the slot.
-export function CurrentSlot({
+// The current Lineup Window in detail: its description and times, how many
+// admitted teams have submitted, the time left to the cut-off while it is open,
+// and the latest submission of each team in the window.
+export function CurrentLineupWindow({
   tournamentId,
-  slot,
+  lineupWindow,
 }: {
   tournamentId: string;
-  slot: Slot;
+  lineupWindow: LineupWindow;
 }) {
   const now = useNow();
-  const counts = countSubmissions(slot.submissions);
-  const { inSlot } = splitTeams(slot.submissions);
-  const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
+  const counts = countSubmissions(lineupWindow.submissions);
+  const { inWindow } = splitTeams(lineupWindow.submissions);
+  const closesAt = Date.parse(lineupWindow.closes_at);
   const timeLeft =
-    slot.status === "open" && closesAt && now !== null && closesAt > now
+    lineupWindow.status === "open" && now !== null && closesAt > now
       ? closesAt - now
       : null;
-  const headingId = `slot-${slot.id}`;
+  const headingId = `window-${lineupWindow.id}`;
 
   return (
     <section
@@ -46,22 +48,24 @@ export function CurrentSlot({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Typography variant="h2" id={headingId}>
-              {slot.name}
+              {lineupWindow.name}
             </Typography>
-            <StatusBadge status={slot.status} />
+            <StatusBadge status={lineupWindow.status} />
           </div>
-          {slot.description ? (
-            <Typography variant="body-sm">{slot.description}</Typography>
+          {lineupWindow.description ? (
+            <Typography variant="body-sm">
+              {lineupWindow.description}
+            </Typography>
           ) : null}
           <Typography variant="body-sm" className="text-muted-foreground">
-            {slotWindow(slot, now)}
+            {lineupWindowTimes(lineupWindow, now)}
           </Typography>
         </div>
         <Link
-          href={`/tournaments/${tournamentId}/slots/${slot.id}`}
+          href={`/tournaments/${tournamentId}/windows/${lineupWindow.id}`}
           className={buttonVariants({ variant: "outline" })}
         >
-          View slot
+          View
         </Link>
       </div>
 
@@ -84,9 +88,9 @@ export function CurrentSlot({
         ) : null}
       </div>
 
-      {inSlot.length > 0 ? (
+      {inWindow.length > 0 ? (
         <ul className="divide-y border-t">
-          {inSlot.map((submission) => (
+          {inWindow.map((submission) => (
             <li
               key={submission.team_id}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2"

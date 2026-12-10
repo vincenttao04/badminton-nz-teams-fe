@@ -21,19 +21,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { components } from "@/lib/api/schema";
-import { useOpenSlot } from "@/lib/api/slots";
+import { useOpenLineupWindow } from "@/lib/api/windows";
 import { useTournamentTeams } from "@/lib/api/tournaments";
-import { fromNzInput, toNzInput } from "@/lib/dates";
-import { admittedTeamIds, slotName } from "@/lib/slots";
+import { fromNzInput } from "@/lib/dates";
+import { openWindowDefaults, openWindowTimesError } from "@/lib/windows";
 
 type Team = components["schemas"]["TeamSummary"];
 
-export function OpenSlotDialog({
+export function OpenLineupWindowDialog({
   tournamentId,
-  slotCount,
 }: {
   tournamentId: string;
-  slotCount: number;
 }) {
   const [open, setOpen] = useState(false);
   const teams = useTournamentTeams(tournamentId);
@@ -41,19 +39,18 @@ export function OpenSlotDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
         <PlusIcon aria-hidden data-icon="inline-start" />
-        Open round slot
+        Open Lineup Window
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Open round slot</DialogTitle>
+          <DialogTitle>Open Lineup Window</DialogTitle>
           <DialogDescription>
-            This will be {slotName(slotCount)}. Admitted teams can submit until
-            the cut-off.
+            Admitted teams can submit until the cut-off.
           </DialogDescription>
         </DialogHeader>
         {/* The form mounts inside the content, so every open starts fresh. */}
         {teams.data ? (
-          <OpenSlotForm
+          <OpenLineupWindowForm
             tournamentId={tournamentId}
             teams={teams.data}
             onOpened={() => setOpen(false)}
@@ -68,7 +65,7 @@ export function OpenSlotDialog({
   );
 }
 
-function OpenSlotForm({
+function OpenLineupWindowForm({
   tournamentId,
   teams,
   onOpened,
@@ -77,8 +74,8 @@ function OpenSlotForm({
   teams: Team[];
   onOpened: () => void;
 }) {
-  const openSlot = useOpenSlot(tournamentId);
-  const [opensAt] = useState(() => toNzInput(Date.now()));
+  const openLineupWindow = useOpenLineupWindow(tournamentId);
+  const [defaults] = useState(() => openWindowDefaults(Date.now()));
   const [selected, setSelected] = useState<ReadonlySet<string>>(
     () => new Set(teams.map((team) => team.id)),
   );
@@ -87,15 +84,11 @@ function OpenSlotForm({
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const opens = String(form.get("opens_at"));
-    const closes = String(form.get("closes_at"));
-    // Input values (yyyy-mm-ddThh:mm) compare correctly as strings.
-    if (closes && closes <= opens) {
-      setFormError("The cut-off must be after the slot opens.");
-      return;
-    }
-    if (closes && Date.parse(fromNzInput(closes)) <= Date.now()) {
-      setFormError("The cut-off must be in the future.");
+    const opens = String(form.get("opens_at") ?? "");
+    const closes = String(form.get("closes_at") ?? "");
+    const timesError = openWindowTimesError(opens, closes, Date.now());
+    if (timesError) {
+      setFormError(timesError);
       return;
     }
     if (selected.size === 0) {
@@ -103,18 +96,18 @@ function OpenSlotForm({
       return;
     }
     setFormError(null);
-    openSlot.mutate(
+    openLineupWindow.mutate(
       {
         description: String(form.get("description")).trim() || null,
         opens_at: fromNzInput(opens),
-        closes_at: closes ? fromNzInput(closes) : null,
-        team_ids: admittedTeamIds(selected, teams.length),
+        closes_at: fromNzInput(closes),
+        team_ids: Array.from(selected),
       },
       { onSuccess: onOpened },
     );
   }
 
-  const error = formError ?? openSlot.error?.message;
+  const error = formError ?? openLineupWindow.error?.message;
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -124,15 +117,21 @@ function OpenSlotForm({
             id="opens_at"
             name="opens_at"
             type="datetime-local"
-            defaultValue={opensAt}
+            defaultValue={defaults.opensAt}
             required
           />
         </div>
         <div className="space-y-2">
           <Label htmlFor="closes_at">Cut-off</Label>
-          <Input id="closes_at" name="closes_at" type="datetime-local" />
+          <Input
+            id="closes_at"
+            name="closes_at"
+            type="datetime-local"
+            defaultValue={defaults.closesAt}
+            required
+          />
           <Typography variant="caption" as="p">
-            Optional. You can set or extend it later.
+            You can extend it later.
           </Typography>
         </div>
       </div>
@@ -146,7 +145,7 @@ function OpenSlotForm({
           placeholder="For example, Semi-finals"
         />
         <Typography variant="caption" as="p">
-          Optional. One line on what the slot is for, shown to teams.
+          Optional. One line on what the Lineup Window is for, shown to teams.
         </Typography>
       </div>
 
@@ -184,9 +183,9 @@ function OpenSlotForm({
         <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
         <Button
           type="submit"
-          disabled={openSlot.isPending || teams.length === 0}
+          disabled={openLineupWindow.isPending || teams.length === 0}
         >
-          {openSlot.isPending ? "Opening…" : "Open slot"}
+          {openLineupWindow.isPending ? "Opening…" : "Open"}
         </Button>
       </DialogFooter>
     </form>

@@ -9,11 +9,11 @@ export const metadata: Metadata = { title: "Tie Lineup" };
 
 export default function LineupBuilderPage({
   params,
-}: PageProps<"/team/slots/[slotId]/lineup">) {
+}: PageProps<"/team/windows/[lineupWindowId]/lineup">) {
   return (
     <Suspense fallback={<SkeletonText lines={8} />}>
-      {params.then(({ slotId }) => (
-        <LineupBuilder slotId={slotId} />
+      {params.then(({ lineupWindowId }) => (
+        <LineupBuilder lineupWindowId={lineupWindowId} />
       ))}
     </Suspense>
   );

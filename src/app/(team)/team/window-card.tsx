@@ -8,18 +8,22 @@ import { Typography } from "@/components/typography";
 import { buttonVariants } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 import { formatDateTime, formatDuration, formatTime } from "@/lib/dates";
-import { lineupStatus } from "@/lib/slots";
+import { lineupStatus } from "@/lib/windows";
 import { useNow } from "@/lib/use-now";
 
-type TeamSlot = components["schemas"]["TeamSlotResponse"];
+type TeamLineupWindow = components["schemas"]["TeamLineupWindowResponse"];
 
-// A slot the team can submit to now: what it is for, its cut-off and time
+// A Lineup Window the team can submit to now: what it is for, its cut-off and time
 // left, where the team's Tie Lineup stands, and the button to build or update
 // it.
-export function SlotCard({ slot }: { slot: TeamSlot }) {
+export function LineupWindowCard({
+  lineupWindow,
+}: {
+  lineupWindow: TeamLineupWindow;
+}) {
   const now = useNow();
-  const closesAt = slot.closes_at ? Date.parse(slot.closes_at) : null;
-  const headingId = `slot-${slot.id}`;
+  const closesAt = Date.parse(lineupWindow.closes_at);
+  const headingId = `window-${lineupWindow.id}`;
 
   return (
     <article
@@ -29,10 +33,12 @@ export function SlotCard({ slot }: { slot: TeamSlot }) {
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <Typography variant="h2" id={headingId}>
-            Round Slot {slot.number}
+            Lineup Window {lineupWindow.number}
           </Typography>
-          {slot.description ? (
-            <Typography variant="body-sm">{slot.description}</Typography>
+          {lineupWindow.description ? (
+            <Typography variant="body-sm">
+              {lineupWindow.description}
+            </Typography>
           ) : null}
         </div>
         <StatusBadge status="open" />
@@ -42,34 +48,36 @@ export function SlotCard({ slot }: { slot: TeamSlot }) {
         <Row
           label="Cut-off"
           hint={
-            closesAt && now !== null && closesAt > now
+            now !== null && closesAt > now
               ? `in ${formatDuration(closesAt - now)}`
               : undefined
           }
         >
-          {closesAt ? formatDateTime(closesAt) : "Not set yet"}
+          {formatDateTime(closesAt)}
         </Row>
         <Row
           label="Your Tie Lineup"
           hint={
-            slot.lineup
-              ? `Version ${slot.lineup.version}, ${formatTime(slot.lineup.submitted_at)}`
+            lineupWindow.lineup
+              ? `Version ${lineupWindow.lineup.version}, ${formatTime(lineupWindow.lineup.submitted_at)}`
               : undefined
           }
         >
           <StatusBadge
             status={
-              slot.lineup ? lineupStatus(slot.lineup.status) : "outstanding"
+              lineupWindow.lineup
+                ? lineupStatus(lineupWindow.lineup.status)
+                : "outstanding"
             }
           />
         </Row>
       </dl>
 
       <Link
-        href={`/team/slots/${slot.id}/lineup`}
+        href={`/team/windows/${lineupWindow.id}/lineup`}
         className={buttonVariants({ size: "lg", className: "h-11 w-full" })}
       >
-        {slot.lineup ? "Update lineup" : "Build lineup"}
+        {lineupWindow.lineup ? "Update lineup" : "Build lineup"}
       </Link>
     </article>
   );

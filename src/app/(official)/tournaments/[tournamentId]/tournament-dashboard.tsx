@@ -14,14 +14,14 @@ import {
 } from "@/lib/api/tournaments";
 import { formatDateRange } from "@/lib/dates";
 import { matchesPerTie } from "@/lib/events";
-import { slotName, splitSlots } from "@/lib/slots";
+import { lineupWindowName, splitLineupWindows } from "@/lib/windows";
 
-import { ClosedSlots } from "./closed-slots";
-import { CurrentSlot } from "./current-slot";
-import { OpenSlotDialog } from "./open-slot-dialog";
+import { ClosedLineupWindows } from "./closed-windows";
+import { CurrentLineupWindow } from "./current-window";
+import { OpenLineupWindowDialog } from "./open-window-dialog";
 
-// One tournament at a glance: the open slot (usually one) in detail, or the
-// most recent slot when none is open, with closed slots below as history.
+// One tournament at a glance: the open Lineup Window (usually one) in detail, or
+// the most recent window when none is open, with closed windows below as history.
 export function TournamentDashboard({
   tournamentId,
 }: {
@@ -51,11 +51,11 @@ export function TournamentDashboard({
   if (!tournament.data || !dashboard.data) return <DashboardSkeleton />;
 
   const { name, starts_at, ends_at } = tournament.data;
-  const slots = dashboard.data.slots.map((slot, index) => ({
-    ...slot,
-    name: slotName(index),
+  const lineupWindows = dashboard.data.windows.map((lineupWindow, index) => ({
+    ...lineupWindow,
+    name: lineupWindowName(index),
   }));
-  const { current, closed } = splitSlots(slots);
+  const { current, closed } = splitLineupWindows(lineupWindows);
   const description = [
     formatDateRange(starts_at, ends_at),
     `Tie Format: ${matchesPerTie(tournament.data)} matches`,
@@ -72,35 +72,35 @@ export function TournamentDashboard({
         description={`${description}.`}
         actions={
           <>
-            {current.some((slot) => slot.status === "open") ? (
+            {current.some(({ status }) => status === "open") ? (
               <RefreshTimer
                 updatedAt={dashboard.dataUpdatedAt}
                 onRefresh={() => dashboard.refetch()}
               />
             ) : null}
-            <OpenSlotDialog
-              tournamentId={tournamentId}
-              slotCount={slots.length}
-            />
+            <OpenLineupWindowDialog tournamentId={tournamentId} />
           </>
         }
       />
-      {slots.length === 0 ? (
+      {lineupWindows.length === 0 ? (
         <EmptyState
-          title="No round slots yet"
-          description="Open a round slot when the draw for the next round is known."
+          title="No Lineup Windows yet"
+          description="Open a Lineup Window when the draw for the next round is known."
         />
       ) : (
         <>
-          {current.map((slot) => (
-            <CurrentSlot
-              key={slot.id}
+          {current.map((lineupWindow) => (
+            <CurrentLineupWindow
+              key={lineupWindow.id}
               tournamentId={tournamentId}
-              slot={slot}
+              lineupWindow={lineupWindow}
             />
           ))}
           {closed.length > 0 ? (
-            <ClosedSlots tournamentId={tournamentId} slots={closed} />
+            <ClosedLineupWindows
+              tournamentId={tournamentId}
+              lineupWindows={closed}
+            />
           ) : null}
         </>
       )}

@@ -14,41 +14,43 @@ import {
 } from "@/components/ui/table";
 import type { components } from "@/lib/api/schema";
 import { formatDateTime } from "@/lib/dates";
-import { countSubmissions, reviewSummary } from "@/lib/slots";
+import { countSubmissions, reviewSummary } from "@/lib/windows";
 
-type Slot = components["schemas"]["DashboardSlot"] & { name: string };
+type LineupWindow = components["schemas"]["DashboardLineupWindow"] & {
+  name: string;
+};
 
-// Closed slots as history, latest first: a table on a computer, cards on a
-// phone.
-export function ClosedSlots({
+// Closed Lineup Windows as history, latest first: a table on a computer, cards
+// on a phone.
+export function ClosedLineupWindows({
   tournamentId,
-  slots,
+  lineupWindows,
 }: {
   tournamentId: string;
-  slots: Slot[];
+  lineupWindows: LineupWindow[];
 }) {
-  const rows = slots.map((slot) => {
-    const counts = countSubmissions(slot.submissions);
+  const rows = lineupWindows.map((lineupWindow) => {
+    const counts = countSubmissions(lineupWindow.submissions);
     return {
-      ...slot,
-      href: `/tournaments/${tournamentId}/slots/${slot.id}`,
-      cutOff: slot.closes_at ? formatDateTime(slot.closes_at) : "None",
+      ...lineupWindow,
+      href: `/tournaments/${tournamentId}/windows/${lineupWindow.id}`,
+      cutOff: formatDateTime(lineupWindow.closes_at),
       submitted: `${counts.submitted} of ${counts.total}`,
       review: reviewSummary(counts),
     };
   });
 
   return (
-    <section aria-labelledby="closed-slots" className="space-y-3">
-      <Typography variant="h2" id="closed-slots">
-        Closed slots
+    <section aria-labelledby="closed-windows" className="space-y-3">
+      <Typography variant="h2" id="closed-windows">
+        Closed Lineup Windows
       </Typography>
 
       <div className="bg-card hidden border md:block">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Slot</TableHead>
+              <TableHead>Lineup Window</TableHead>
               <TableHead>Cut-off</TableHead>
               <TableHead>Submitted</TableHead>
               <TableHead>Review</TableHead>

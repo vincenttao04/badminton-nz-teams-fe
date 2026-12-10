@@ -16,19 +16,19 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { components } from "@/lib/api/schema";
-import { useUpdateSlot } from "@/lib/api/slots";
-import { admittedTeamIds, teamChoices } from "@/lib/slots";
+import { useUpdateLineupWindow } from "@/lib/api/windows";
+import { teamChoices } from "@/lib/windows";
 
-type Slot = components["schemas"]["DashboardSlot"];
+type LineupWindow = components["schemas"]["DashboardLineupWindow"];
 
-// Changes which teams may submit to an open slot.
+// Changes which teams may submit to an open window.
 export function ManageTeamsDialog({
   tournamentId,
-  slot,
+  lineupWindow,
   name,
 }: {
   tournamentId: string;
-  slot: Slot;
+  lineupWindow: LineupWindow;
   name: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -42,13 +42,13 @@ export function ManageTeamsDialog({
         <DialogHeader>
           <DialogTitle>Manage admitted teams</DialogTitle>
           <DialogDescription>
-            {name}. Only admitted teams can submit to this slot.
+            {name}. Only admitted teams can submit to this Lineup Window.
           </DialogDescription>
         </DialogHeader>
         {/* Form mounts inside the content; every open starts fresh. */}
         <ManageTeamsForm
           tournamentId={tournamentId}
-          slot={slot}
+          lineupWindow={lineupWindow}
           onSaved={() => setOpen(false)}
         />
       </DialogContent>
@@ -58,15 +58,15 @@ export function ManageTeamsDialog({
 
 function ManageTeamsForm({
   tournamentId,
-  slot,
+  lineupWindow,
   onSaved,
 }: {
   tournamentId: string;
-  slot: Slot;
+  lineupWindow: LineupWindow;
   onSaved: () => void;
 }) {
-  const update = useUpdateSlot(tournamentId, slot.id);
-  const { teams, admitted, submitted } = teamChoices(slot.submissions);
+  const update = useUpdateLineupWindow(tournamentId, lineupWindow.id);
+  const { teams, admitted, submitted } = teamChoices(lineupWindow.submissions);
   const [selected, setSelected] = useState<ReadonlySet<string>>(admitted);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -77,10 +77,7 @@ function ManageTeamsForm({
       return;
     }
     setFormError(null);
-    update.mutate(
-      { team_ids: admittedTeamIds(selected, teams.length) },
-      { onSuccess: onSaved },
-    );
+    update.mutate({ team_ids: Array.from(selected) }, { onSuccess: onSaved });
   }
 
   const error = formError ?? update.error?.message;
@@ -94,7 +91,7 @@ function ManageTeamsForm({
       />
       <Typography variant="caption" as="p">
         A team you remove can no longer submit. A lineup it already submitted
-        stays in this slot.
+        stays in this Lineup Window.
       </Typography>
       {error ? (
         <p role="alert" className="text-danger text-sm">

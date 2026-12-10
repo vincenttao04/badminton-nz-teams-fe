@@ -15,22 +15,22 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { useDeleteSlot } from "@/lib/api/slots";
+import { useDeleteLineupWindow } from "@/lib/api/windows";
 
-// Deletes a slot that has not opened. It has taken no submissions, so nothing
+// Deletes a window that has not opened. It has taken no submissions, so nothing
 // is lost. Once it opens it can only be closed.
-export function DeleteSlotDialog({
+export function DeleteLineupWindowDialog({
   tournamentId,
-  slotId,
+  lineupWindowId,
   name,
 }: {
   tournamentId: string;
-  slotId: string;
+  lineupWindowId: string;
   name: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const remove = useDeleteSlot(tournamentId, slotId);
+  const remove = useDeleteLineupWindow(tournamentId, lineupWindowId);
 
   return (
     <AlertDialog
@@ -66,7 +66,7 @@ export function DeleteSlotDialog({
               })
             }
           >
-            {remove.isPending ? "Deleting…" : "Delete slot"}
+            {remove.isPending ? "Deleting…" : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

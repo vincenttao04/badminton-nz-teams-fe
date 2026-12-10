@@ -16,22 +16,22 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useUpdateSlot } from "@/lib/api/slots";
+import { useUpdateLineupWindow } from "@/lib/api/windows";
 
-// Adds, changes, or removes a slot's one-line description.
+// Adds, changes, or removes a window's one-line description.
 export function DescriptionDialog({
   tournamentId,
-  slotId,
+  lineupWindowId,
   name,
   description,
 }: {
   tournamentId: string;
-  slotId: string;
+  lineupWindowId: string;
   name: string;
   description: string | null;
 }) {
   const [open, setOpen] = useState(false);
-  const update = useUpdateSlot(tournamentId, slotId);
+  const update = useUpdateLineupWindow(tournamentId, lineupWindowId);
   const title = description ? "Edit description" : "Add description";
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -59,14 +59,14 @@ export function DescriptionDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {name}. One line on what the slot is for, shown to teams.
+            {name}. One line on what the Lineup Window is for, shown to teams.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="slot-description">Description</Label>
+            <Label htmlFor="window-description">Description</Label>
             <Input
-              id="slot-description"
+              id="window-description"
               name="description"
               maxLength={100}
               defaultValue={description ?? ""}
