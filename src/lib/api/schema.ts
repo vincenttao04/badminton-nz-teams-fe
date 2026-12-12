@@ -380,6 +380,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lineups/{lineup_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Lineup Versions
+         * @description Every version of the lineup's team in its Lineup Window, newest first.
+         */
+        get: operations["read_lineup_versions_v1_lineups__lineup_id__versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lineups/{lineup_id}/approve": {
         parameters: {
             query?: never;
@@ -699,6 +719,22 @@ export interface components {
              */
             submitted_at: string;
             result: components["schemas"]["ValidationResult"];
+        };
+        /** LineupVersion */
+        LineupVersion: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            status: components["schemas"]["LineupStatus"];
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
         };
         /** LineupWindowOpen */
         LineupWindowOpen: {
@@ -1879,6 +1915,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineupDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_lineup_versions_v1_lineups__lineup_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineupVersion"][];
                 };
             };
             /** @description Validation Error */
