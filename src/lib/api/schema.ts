@@ -297,7 +297,8 @@ export interface paths {
         };
         /**
          * Read Team Windows
-         * @description The Lineup Windows the signed-in team can submit to right now.
+         * @description The Lineup Windows the signed-in team can see: those that have opened and
+         *     admit it or hold its lineup, open or closed.
          */
         get: operations["read_team_windows_v1_lineup_windows_get"];
         put?: never;
@@ -317,8 +318,7 @@ export interface paths {
         };
         /**
          * Read Team Lineup
-         * @description The signed-in team's current lineup in a Lineup Window it can submit to
-         *     now.
+         * @description The signed-in team's latest lineup in a Lineup Window, open or closed.
          */
         get: operations["read_team_lineup_v1_lineup_windows__lineup_window_id__get"];
         put?: never;
@@ -926,6 +926,14 @@ export interface components {
             /** Submitted At */
             submitted_at: string | null;
         };
+        /** TeamLineupEntry */
+        TeamLineupEntry: {
+            event: components["schemas"]["Event"];
+            /** Position */
+            position: number;
+            player: components["schemas"]["PlayerRef-Output"];
+            partner: components["schemas"]["PlayerRef-Output"] | null;
+        };
         /** TeamLineupResponse */
         TeamLineupResponse: {
             /**
@@ -942,7 +950,7 @@ export interface components {
              */
             submitted_at: string;
             /** Entries */
-            entries: components["schemas"]["LineupEntryInput"][];
+            entries: components["schemas"]["TeamLineupEntry"][];
             result: components["schemas"]["ValidationResult"];
         };
         /** TeamLineupSummary */
@@ -972,6 +980,9 @@ export interface components {
             description: string | null;
             /** Number */
             number: number;
+            status: components["schemas"]["LineupWindowStatus"];
+            /** Admitted */
+            admitted: boolean;
             /**
              * Opens At
              * Format: date-time

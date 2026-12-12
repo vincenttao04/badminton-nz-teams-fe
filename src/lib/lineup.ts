@@ -5,6 +5,7 @@ import { EVENTS, type Event } from "@/lib/events";
 export type Unit = components["schemas"]["ApprovedEntryResponse"];
 export type Player = Unit["player"];
 export type LineupEntry = components["schemas"]["LineupEntryInput"];
+export type TeamLineupEntry = components["schemas"]["TeamLineupEntry"];
 export type TieFormat = Record<string, number>;
 
 // The unit picked for each position, keyed by event and position.
@@ -120,4 +121,14 @@ export function sameEntries(a: LineupEntry[], b: LineupEntry[]) {
       .sort()
       .join(",");
   return matches(a) === matches(b);
+}
+
+// A submitted lineup's matches as the player ids the API takes.
+export function entryIds(entries: TeamLineupEntry[]): LineupEntry[] {
+  return entries.map(({ event, position, player, partner }) => ({
+    event,
+    position,
+    player_id: player.id,
+    partner_id: partner?.id ?? null,
+  }));
 }

@@ -23,6 +23,7 @@ import {
 import { formatDateTime } from "@/lib/dates";
 import type { Event } from "@/lib/events";
 import {
+  entryIds,
   eventPositions,
   sameEntries,
   toEntries,
@@ -32,7 +33,7 @@ import {
   type Picks,
   type Unit,
 } from "@/lib/lineup";
-import { lineupStatus } from "@/lib/windows";
+import { lineupStatus, teamCanSubmit } from "@/lib/windows";
 
 import { EventPicks } from "./event-picks";
 
@@ -48,7 +49,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
   const lineupWindows = useTeamLineupWindows();
   const context = useLineupContext();
   const lineupWindow = lineupWindows.data?.windows.find(
-    ({ id }) => id === lineupWindowId,
+    (item) => item.id === lineupWindowId && teamCanSubmit(item),
   );
   const current = useTeamLineup(
     lineupWindow?.lineup ? lineupWindowId : undefined,
@@ -148,7 +149,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
         key={current.data?.version ?? 0}
         lineupWindowId={lineupWindow.id}
         context={context.data}
-        initial={current.data?.entries ?? []}
+        initial={entryIds(current.data?.entries ?? [])}
         onSubmitted={(result) => {
           setSubmitted(result);
           window.scrollTo({ top: 0, behavior: "smooth" });
