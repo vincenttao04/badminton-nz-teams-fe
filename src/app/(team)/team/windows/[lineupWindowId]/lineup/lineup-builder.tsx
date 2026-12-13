@@ -3,6 +3,8 @@
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 
+import Link from "next/link";
+
 import { BackLink } from "@/components/back-link";
 import { CheckResult } from "@/components/check-result";
 import { EmptyState } from "@/components/empty-state";
@@ -11,7 +13,7 @@ import { SkeletonText } from "@/components/loading-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Typography } from "@/components/typography";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 import {
   useLineupCheck,
@@ -80,12 +82,25 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
     return <SkeletonText lines={8} />;
   }
   if (!lineupWindow) {
+    const listed = lineupWindows.data.windows.find(
+      ({ id }) => id === lineupWindowId,
+    );
     return (
       <div className="space-y-6">
         {backLink}
         <EmptyState
           title="This Lineup Window is not open"
           description="It may have closed, or its cut-off may have passed."
+          action={
+            listed?.lineup ? (
+              <Link
+                href={`/team/windows/${lineupWindowId}`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                View your lineup
+              </Link>
+            ) : undefined
+          }
         />
       </div>
     );

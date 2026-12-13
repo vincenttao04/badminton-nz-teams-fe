@@ -6,10 +6,13 @@ import { SkeletonText } from "@/components/loading-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useTeamLineupWindows } from "@/lib/api/team";
+import { teamCanSubmit } from "@/lib/windows";
 
+import { PastLineupWindows } from "./past-windows";
 import { LineupWindowCard } from "./window-card";
 
-// The team's home: the Lineup Window it can submit to or a note that none is open.
+// The team's home: the Lineup Windows it can submit to now, or a note that
+// none is open, then its past Lineup Windows.
 export function TeamHome() {
   const query = useTeamLineupWindows();
 
@@ -17,11 +20,14 @@ export function TeamHome() {
   if (!query.data) return <SkeletonText lines={6} />;
 
   const { tournament_name, windows } = query.data;
+  const open = windows.filter(teamCanSubmit);
+  // Latest first, as history.
+  const past = windows.filter((item) => !teamCanSubmit(item)).reverse();
   return (
     <div className="space-y-6">
       <PageHeader title="Lineup Windows" description={tournament_name} />
-      {windows.length > 0 ? (
-        windows.map((lineupWindow) => (
+      {open.length > 0 ? (
+        open.map((lineupWindow) => (
           <LineupWindowCard key={lineupWindow.id} lineupWindow={lineupWindow} />
         ))
       ) : (
@@ -35,6 +41,7 @@ export function TeamHome() {
           }
         />
       )}
+      {past.length > 0 ? <PastLineupWindows lineupWindows={past} /> : null}
     </div>
   );
 }
