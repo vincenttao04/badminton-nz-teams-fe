@@ -62,6 +62,12 @@ describe("fromNzInput", () => {
     expect(fromNzInput("2026-09-27T09:00")).toBe("2026-09-26T20:00:00.000Z");
   });
 
+  it("uses the offset in force at that time on the day summer time ends", () => {
+    // Midnight is still summer time; 9 AM is already winter time.
+    expect(fromNzInput("2027-04-04")).toBe("2027-04-03T11:00:00.000Z");
+    expect(fromNzInput("2027-04-04T09:00")).toBe("2027-04-03T21:00:00.000Z");
+  });
+
   it("round trips with toNzInput", () => {
     expect(toNzInput(fromNzInput("2026-11-13T14:30"))).toBe("2026-11-13T14:30");
     expect(toNzInput("2026-11-12T11:00:00Z")).toBe("2026-11-13T00:00");
@@ -75,5 +81,9 @@ describe("endOfNzDay", () => {
 
   it("is still winter midnight the night before summer time starts", () => {
     expect(endOfNzDay("2026-09-26")).toBe("2026-09-26T12:00:00.000Z");
+  });
+
+  it("is still summer midnight the night before summer time ends", () => {
+    expect(endOfNzDay("2027-04-03")).toBe("2027-04-03T11:00:00.000Z");
   });
 });
