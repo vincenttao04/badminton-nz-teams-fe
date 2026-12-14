@@ -37,7 +37,8 @@ export function LineupView({ lineupWindowId }: { lineupWindowId: string }) {
         <ErrorState
           onRetry={() => {
             lineupWindows.refetch();
-            lineup.refetch();
+            // The lineup query waits until the window has a lineup.
+            if (lineupWindow?.lineup) lineup.refetch();
           }}
         />
       </div>

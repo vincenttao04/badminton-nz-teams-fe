@@ -12,7 +12,8 @@ import { lineupStatus } from "@/lib/windows";
 type TeamLineupWindow = components["schemas"]["TeamLineupWindowResponse"];
 
 // Lineup Windows the team can no longer submit to, latest first, each with
-// the team's last submission. One with a lineup opens it read only.
+// the team's last submission: closed ones, and open ones it is no longer
+// admitted to. One with a lineup opens it read only.
 export function PastLineupWindows({
   lineupWindows,
 }: {
@@ -61,7 +62,9 @@ function Summary({ lineupWindow }: { lineupWindow: TeamLineupWindow }) {
         </Typography>
       ) : null}
       <Typography variant="caption" className="block">
-        Cut-off {formatDateTime(lineupWindow.closes_at)}
+        {lineupWindow.status === "open"
+          ? "Your team is no longer admitted to this Lineup Window."
+          : `Cut-off ${formatDateTime(lineupWindow.closes_at)}`}
       </Typography>
       <span className="block pt-1">
         <StatusBadge

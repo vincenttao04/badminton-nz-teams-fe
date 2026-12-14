@@ -499,14 +499,6 @@ export interface components {
             /** Access Code */
             access_code: string;
         };
-        /** ApprovedEntryResponse */
-        ApprovedEntryResponse: {
-            event: components["schemas"]["Event"];
-            /** Position */
-            position: number;
-            player: components["schemas"]["PlayerRef-Output"];
-            partner: components["schemas"]["PlayerRef-Output"] | null;
-        };
         /** ApprovedListCreate */
         ApprovedListCreate: {
             /** Entries */
@@ -572,6 +564,18 @@ export interface components {
             windows: components["schemas"]["DashboardLineupWindow"][];
         };
         /**
+         * EntryResponse
+         * @description A player, or a pair, at an event position: on an approved list or in a
+         *     lineup.
+         */
+        EntryResponse: {
+            event: components["schemas"]["Event"];
+            /** Position */
+            position: number;
+            player: components["schemas"]["PlayerRef-Output"];
+            partner: components["schemas"]["PlayerRef-Output"] | null;
+        };
+        /**
          * Event
          * @description A badminton discipline contested within a tie.
          * @enum {string}
@@ -608,7 +612,7 @@ export interface components {
                 [key: string]: number;
             };
             /** Approved List */
-            approved_list: components["schemas"]["ApprovedEntryResponse"][];
+            approved_list: components["schemas"]["EntryResponse"][];
         };
         /** LineupDetailResponse */
         LineupDetailResponse: {
@@ -926,14 +930,6 @@ export interface components {
             /** Submitted At */
             submitted_at: string | null;
         };
-        /** TeamLineupEntry */
-        TeamLineupEntry: {
-            event: components["schemas"]["Event"];
-            /** Position */
-            position: number;
-            player: components["schemas"]["PlayerRef-Output"];
-            partner: components["schemas"]["PlayerRef-Output"] | null;
-        };
         /** TeamLineupResponse */
         TeamLineupResponse: {
             /**
@@ -950,7 +946,7 @@ export interface components {
              */
             submitted_at: string;
             /** Entries */
-            entries: components["schemas"]["TeamLineupEntry"][];
+            entries: components["schemas"]["EntryResponse"][];
             result: components["schemas"]["ValidationResult"];
         };
         /** TeamLineupSummary */

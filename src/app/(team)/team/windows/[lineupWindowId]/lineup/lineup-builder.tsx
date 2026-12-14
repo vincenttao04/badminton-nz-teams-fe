@@ -1,9 +1,8 @@
 "use client";
 
 import { CheckCircleIcon } from "@phosphor-icons/react";
-import { useEffect, useMemo, useState } from "react";
-
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 
 import { BackLink } from "@/components/back-link";
 import { CheckResult } from "@/components/check-result";
@@ -68,7 +67,8 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
           onRetry={() => {
             lineupWindows.refetch();
             context.refetch();
-            current.refetch();
+            // The lineup query waits until the window has a lineup.
+            if (lineupWindow?.lineup) current.refetch();
           }}
         />
       </div>
@@ -90,7 +90,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
         {backLink}
         <EmptyState
           title="This Lineup Window is not open"
-          description="It may have closed, or its cut-off may have passed."
+          description="It may have closed, or your team may no longer be admitted to it."
           action={
             listed?.lineup ? (
               <Link
