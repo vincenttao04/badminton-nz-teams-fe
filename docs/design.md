@@ -191,6 +191,7 @@ Built on the primitives; each is the single source for its concern.
 - 409 (Lineup Window closed, not opened yet, or already opened): a toast or inline message in plain words.
 - 401: redirect to the matching sign-in.
 - 403: the action should already be hidden for the role; if reached, show a short "no permission" and do not retry.
+- 404: "not found", the same whether the record is missing or outside the caller's reach, so a team is never told that another team's data exists.
 
 **Tables**: shadcn Table, sticky header, no zebra (borders separate), row hover `--muted`. Always define empty, loading, and error states. Collapse to cards below md.
 
@@ -253,7 +254,7 @@ The rules engine is the final check for now, so a lineup that passes shows as Ap
 
 **Event order** (always, in every lineup layout and summary): Men's Singles, Women's Singles, Men's Doubles, Women's Doubles, Mixed Doubles.
 
-**Roles and routes**: see `phase-b-ui-plan.md` for the full route map and per-page components. Officials sign in with an account; teams with access details.
+**Roles and routes**: see `phase-b-ui-plan.md` for the full route map and per-page components. Officials sign in with an account; teams with access details. The officials' area also requires the Technical Official role: an account without it sees only "You don't have access to this page", with no hint of what to do instead.
 
 ## 11. Code conventions
 
