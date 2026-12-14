@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { BackLink } from "@/components/back-link";
 import { CheckResult } from "@/components/check-result";
 import { EmptyState } from "@/components/empty-state";
@@ -12,7 +10,6 @@ import { PageHeader } from "@/components/page-header";
 import { RefreshTimer } from "@/components/refresh-timer";
 import { StatusBadge } from "@/components/status-badge";
 import { Typography } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { isNotFound } from "@/lib/api/errors";
 import { useLineup, useLineupVersions } from "@/lib/api/lineups";
 import { useDashboard } from "@/lib/api/tournaments";
@@ -36,10 +33,6 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
     ) ?? -1;
   const current = dashboard.data?.windows[index];
   const versions = useLineupVersions(lineupId, current?.status === "open");
-  // The lineup shown: this page's submission by default, or a version selected
-  // by the official from the version history.
-  const [viewingId, setViewingId] = useState(lineupId);
-  const viewed = useLineup(viewingId);
 
   const error = lineup.error ?? lineupWindow.error;
   if (error) {
@@ -60,7 +53,8 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
   }
   if (!lineup.data || !lineupWindow.data) return <SkeletonText lines={8} />;
 
-  const { team_id, team_name, version, submitted_at, copied_at } = lineup.data;
+  const { team_id, team_name, version, submitted_at, copied_at, entries } =
+    lineup.data;
   const name = current ? lineupWindowName(index) : "Lineup Window";
   // The team's latest submission, refreshed with the dashboard, shows when a
   // newer version replaces this one.
@@ -78,7 +72,6 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
   ]
     .filter(Boolean)
     .join(" ");
-  const newestId = versions.data?.[0]?.id;
 
   return (
     <div className="space-y-6">
@@ -122,11 +115,7 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
           </section>
 
           {versions.data ? (
-            <VersionHistory
-              versions={versions.data}
-              viewingId={viewingId}
-              onView={setViewingId}
-            />
+            <VersionHistory versions={versions.data} viewingId={lineupId} />
           ) : versions.isError ? (
             <ErrorState
               title="Version history could not be loaded"
@@ -146,38 +135,9 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
               In the order entered into Tournament Software
             </Typography>
           </div>
-          {viewed.data ? (
-            <>
-              {newestId && viewed.data.id !== newestId ? (
-                <div className="border-warning/30 bg-warning-subtle flex flex-wrap items-center justify-between gap-3 border p-3">
-                  <Typography variant="body-sm">
-                    <strong>Version {viewed.data.version}</strong>, submitted{" "}
-                    {formatDateTime(viewed.data.submitted_at)}. This is not the
-                    current lineup.
-                  </Typography>
-                  {viewingId !== lineupId ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setViewingId(lineupId)}
-                    >
-                      Back to version {version}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-              <div className="bg-card border">
-                <LineupLayout
-                  entries={viewed.data.entries}
-                  result={viewed.data.result}
-                />
-              </div>
-            </>
-          ) : viewed.isError ? (
-            <ErrorState onRetry={() => viewed.refetch()} />
-          ) : (
-            <SkeletonText lines={8} />
-          )}
+          <div className="bg-card border">
+            <LineupLayout entries={entries} result={lineup.data.result} />
+          </div>
         </section>
       </div>
     </div>

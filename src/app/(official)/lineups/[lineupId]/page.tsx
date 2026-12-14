@@ -13,7 +13,7 @@ export default function LineupPage({
   return (
     <Suspense fallback={<SkeletonText lines={8} />}>
       {params.then(({ lineupId }) => (
-        <LineupReview key={lineupId} lineupId={lineupId} />
+        <LineupReview lineupId={lineupId} />
       ))}
     </Suspense>
   );
