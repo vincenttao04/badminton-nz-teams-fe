@@ -9,7 +9,11 @@ export default function OfficialLayout({ children }: { children: ReactNode }) {
     <>
       <NavBar />
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 md:px-6 md:py-8">
-        <RequireSession kind="user" signInPath="/login">
+        <RequireSession
+          kind="user"
+          role="technical_official"
+          signInPath="/login"
+        >
           {children}
         </RequireSession>
       </main>
