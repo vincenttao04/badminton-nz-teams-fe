@@ -254,7 +254,7 @@ The rules engine is the final check for now, so a lineup that passes shows as Ap
 
 **Event order** (always, in every lineup layout and summary): Men's Singles, Women's Singles, Men's Doubles, Women's Doubles, Mixed Doubles.
 
-**Roles and routes**: see `phase-b-ui-plan.md` for the full route map and per-page components. Officials sign in with an account; teams with access details. The officials' area also requires the Technical Official role: an account without it sees only "You don't have access to this page", with no hint of what to do instead.
+**Roles and routes**: see `phase-b-ui-plan.md` for the full route map and per-page components. Officials sign in with an account; teams with access details. The officials' area also requires the Technical Official role. A team session in the officials' area, an account in the team area, or an account without the role sees only "You don't have access to this page", with no hint of what to do instead and no redirect elsewhere.
 
 ## 11. Code conventions
 
