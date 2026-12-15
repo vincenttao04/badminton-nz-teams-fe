@@ -40,12 +40,7 @@ export function TeamListsDrawer({
           action={
             <SheetClose
               render={
-                <Button
-                  variant="ghost"
-                  size="icon-lg"
-                  className="-mr-2"
-                  aria-label="Close"
-                />
+                <Button variant="ghost" size="icon-lg" aria-label="Close" />
               }
             >
               <XIcon />

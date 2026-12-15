@@ -79,7 +79,6 @@ export function WithTeamLists({
               <Button
                 variant="ghost"
                 size="icon-lg"
-                className="-mr-2"
                 aria-label="Close Team lists"
                 onClick={() => onOpenChange(false)}
               >

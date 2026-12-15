@@ -31,7 +31,6 @@ export function TeamListsPanel({
           <Button
             variant="ghost"
             size="icon-lg"
-            className="-ml-2"
             aria-label="All teams"
             onClick={() => onTeamChange(null)}
           >
@@ -45,7 +44,7 @@ export function TeamListsPanel({
       </div>
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {teamId ? (
-          <ApprovedTeamList teamId={teamId} onTeamChange={onTeamChange} />
+          <ApprovedTeamList teamId={teamId} />
         ) : (
           <TeamChooser onSelect={onTeamChange} />
         )}

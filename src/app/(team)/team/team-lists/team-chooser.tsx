@@ -55,7 +55,7 @@ export function TeamChooser({
           placeholder="Find a team"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-11 pl-9 text-sm md:text-sm"
+          className="pl-9"
         />
       </div>
       {found.length === 0 ? (
@@ -97,7 +97,7 @@ function TeamGroup({
               className="hover:bg-muted flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left"
               onClick={() => onSelect(team.id)}
             >
-              <span className="space-y-0.5">
+              <span className="space-y-1">
                 <Typography variant="h4" as="span" className="block">
                   {team.name}
                 </Typography>
