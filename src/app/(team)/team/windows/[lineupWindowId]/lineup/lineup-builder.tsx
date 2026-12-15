@@ -37,11 +37,12 @@ import {
 } from "@/lib/lineup";
 import { lineupStatus, teamCanSubmit } from "@/lib/windows";
 
-import { TeamListsDrawer } from "../../../team-lists/team-lists-drawer";
 import {
+  TeamListsDrawer,
   TeamListsToggle,
+  useTeamLists,
   WithTeamLists,
-} from "../../../team-lists/team-lists-column";
+} from "../../../team-lists/team-lists";
 import { EventPicks } from "./event-picks";
 
 type LineupContext = components["schemas"]["LineupContextResponse"];
@@ -62,9 +63,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
     lineupWindow?.lineup ? lineupWindowId : undefined,
   );
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
-  // The team open in Team lists, kept while the team stays on this page.
-  const [listTeamId, setListTeamId] = useState<string | null>(null);
-  const [listsOpen, setListsOpen] = useState(false);
+  const lists = useTeamLists();
 
   const error = lineupWindows.error ?? context.error ?? current.error;
   if (error) {
@@ -119,20 +118,12 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
     // On a computer, the Team lists button at the top opens Team lists
     // beside the builder, lined up with the heading below the back link. On
     // smaller screens it opens from the button in the bottom bar.
-    <WithTeamLists
-      open={listsOpen}
-      onOpenChange={setListsOpen}
-      teamId={listTeamId}
-      onTeamChange={setListTeamId}
-      className="lg:mt-[4.25rem]"
-    >
+    <WithTeamLists lists={lists} className="lg:mt-[4.25rem]">
       <div className="space-y-6">
         {backLink}
         <PageHeader
           title="Tie Lineup"
-          actions={
-            <TeamListsToggle open={listsOpen} onOpenChange={setListsOpen} />
-          }
+          actions={<TeamListsToggle lists={lists} />}
           description={
             <>
               {lineupWindow.description ? (
@@ -192,11 +183,7 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           teamLists={
-            <TeamListsDrawer
-              teamId={listTeamId}
-              onTeamChange={setListTeamId}
-              className="h-11 lg:hidden"
-            />
+            <TeamListsDrawer lists={lists} className="h-11 lg:hidden" />
           }
         />
       </div>

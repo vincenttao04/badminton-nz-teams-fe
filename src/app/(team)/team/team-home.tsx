@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { ActionBar } from "@/components/action-bar";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -12,17 +10,19 @@ import { useTeamLineupWindows } from "@/lib/api/team";
 import { teamCanSubmit } from "@/lib/windows";
 
 import { PastLineupWindows } from "./past-windows";
-import { TeamListsToggle, WithTeamLists } from "./team-lists/team-lists-column";
-import { TeamListsDrawer } from "./team-lists/team-lists-drawer";
+import {
+  TeamListsDrawer,
+  TeamListsToggle,
+  useTeamLists,
+  WithTeamLists,
+} from "./team-lists/team-lists";
 import { LineupWindowCard } from "./window-card";
 
 // The team's home: the Lineup Windows it can submit to now, or a note that
 // none is open, then its past Lineup Windows.
 export function TeamHome() {
   const query = useTeamLineupWindows();
-  // The team open in Team lists, kept while the team stays on this page.
-  const [listTeamId, setListTeamId] = useState<string | null>(null);
-  const [listsOpen, setListsOpen] = useState(false);
+  const lists = useTeamLists();
 
   if (query.isError) return <ErrorState onRetry={() => query.refetch()} />;
   if (!query.data) return <SkeletonText lines={6} />;
@@ -32,19 +32,12 @@ export function TeamHome() {
   // Latest first, as history.
   const past = windows.filter((item) => !teamCanSubmit(item)).reverse();
   return (
-    <WithTeamLists
-      open={listsOpen}
-      onOpenChange={setListsOpen}
-      teamId={listTeamId}
-      onTeamChange={setListTeamId}
-    >
+    <WithTeamLists lists={lists}>
       <div className="space-y-6">
         <PageHeader
           title="Lineup Windows"
           description={tournament_name}
-          actions={
-            <TeamListsToggle open={listsOpen} onOpenChange={setListsOpen} />
-          }
+          actions={<TeamListsToggle lists={lists} />}
         />
         {open.length > 0 ? (
           open.map((lineupWindow) => (
@@ -68,11 +61,7 @@ export function TeamHome() {
         {/* On a phone or tablet, Team lists opens from the bottom bar, as
             in the lineup builder. */}
         <ActionBar className="lg:hidden">
-          <TeamListsDrawer
-            teamId={listTeamId}
-            onTeamChange={setListTeamId}
-            className="h-11 w-full"
-          />
+          <TeamListsDrawer lists={lists} className="h-11 w-full" />
         </ActionBar>
       </div>
     </WithTeamLists>

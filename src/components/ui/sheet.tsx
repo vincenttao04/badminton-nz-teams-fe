@@ -49,14 +49,8 @@ function SheetContent({
   );
 }
 
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-  return (
-    <SheetPrimitive.Title
-      data-slot="sheet-title"
-      className={cn(className)}
-      {...props}
-    />
-  );
+function SheetTitle({ ...props }: SheetPrimitive.Title.Props) {
+  return <SheetPrimitive.Title data-slot="sheet-title" {...props} />;
 }
 
 export { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger };
