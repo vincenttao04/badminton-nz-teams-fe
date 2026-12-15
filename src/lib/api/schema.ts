@@ -329,6 +329,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lineup/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Tournament Teams
+         * @description Every team in the signed-in team's tournament, its own included.
+         */
+        get: operations["read_tournament_teams_v1_lineup_teams_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lineup/teams/{team_id}/approved-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Team Approved List
+         * @description A team's current Approved Team List, read only, for any team in the
+         *     signed-in team's tournament. Names only: no ranks, lineups or results.
+         */
+        get: operations["read_team_approved_list_v1_lineup_teams__team_id__approved_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/windows/{lineup_window_id}/submissions": {
         parameters: {
             query?: never;
@@ -842,6 +883,25 @@ export interface components {
          * @enum {string}
          */
         ListStatus: "draft" | "approved";
+        /** ListedEvent */
+        ListedEvent: {
+            event: components["schemas"]["Event"];
+            /** Units */
+            units: components["schemas"]["ListedUnit"][];
+        };
+        /** ListedPlayer */
+        ListedPlayer: {
+            /** Full Name */
+            full_name: string;
+        };
+        /**
+         * ListedUnit
+         * @description A player, or a pair, on a team's Approved Team List.
+         */
+        ListedUnit: {
+            player: components["schemas"]["ListedPlayer"];
+            partner: components["schemas"]["ListedPlayer"] | null;
+        };
         /**
          * Location
          * @description Where a finding applies. All parts are optional, so a finding can point at
@@ -929,6 +989,12 @@ export interface components {
             lineup_status: components["schemas"]["LineupStatus"] | null;
             /** Submitted At */
             submitted_at: string | null;
+        };
+        /** TeamApprovedListResponse */
+        TeamApprovedListResponse: {
+            team: components["schemas"]["TournamentTeamResponse"];
+            /** Events */
+            events: components["schemas"]["ListedEvent"][] | null;
         };
         /** TeamLineupResponse */
         TeamLineupResponse: {
@@ -1108,6 +1174,18 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** TournamentTeamResponse */
+        TournamentTeamResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Association */
+            association: string;
         };
         /** TournamentUpdate */
         TournamentUpdate: {
@@ -1829,6 +1907,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeamLineupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_tournament_teams_v1_lineup_teams_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentTeamResponse"][];
+                };
+            };
+        };
+    };
+    read_team_approved_list_v1_lineup_teams__team_id__approved_list_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamApprovedListResponse"];
                 };
             };
             /** @description Validation Error */

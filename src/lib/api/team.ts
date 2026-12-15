@@ -69,3 +69,25 @@ export function useSubmitLineup() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team"] }),
   });
 }
+
+// Every team in the team's tournament, its own included, to open their lists.
+export function useTournamentTeamList() {
+  return useQuery({
+    queryKey: ["team", "teams"],
+    queryFn: () => unwrap(api.GET("/v1/lineup/teams")),
+  });
+}
+
+// A team's current Approved Team List, read only. Its events are null when the
+// team has no list yet.
+export function useTeamApprovedList(teamId: string) {
+  return useQuery({
+    queryKey: ["team", "teams", teamId, "approved-list"],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/lineup/teams/{team_id}/approved-list", {
+          params: { path: { team_id: teamId } },
+        }),
+      ),
+  });
+}
