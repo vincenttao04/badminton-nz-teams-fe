@@ -128,7 +128,7 @@ Base 4px; use the Tailwind scale (`1`=4 to `12`=48). Conventions:
 Mobile first. Tailwind breakpoints (sm 640, md 768, lg 1024, xl 1280). Responsiveness (adapting one piece of content to the current viewport) is separate from the shell width (how wide content may get on a large screen). Every component is responsive in both areas; the shell only caps and frames by content type.
 
 - **Official area** (dashboard, Lineup Window detail, lineup review): built for lg and up, data tables, multi-column; below md, tables collapse to stacked cards, never sideways scroll. Container max about 1200px.
-- **Team area** (my Lineup Windows, builder, submit): a single centred column capped at about 480px on every screen (a form reads best narrow, even on desktop), full width with small gutters on a phone. One primary action, a sticky bottom bar for Submit. 44px touch targets. This is a narrow desktop column, not a phone-only view.
+- **Team area** (my Lineup Windows, builder, submit): a single centred column capped at about 480px on every screen (a form reads best narrow, even on desktop), full width with small gutters on a phone. One primary action, in a sticky bottom bar (`ActionBar`). 44px touch targets. This is a narrow desktop column, not a phone-only view. The one exception: from lg, a page may open Team lists as a second column beside it, and the shell (`TeamMain`) widens to fit while it is open.
 - **Forms**: max about 480 to 560px, single column, labels above fields.
 - **App shell**: a `NavBar` with brand, identity, sign out, and the theme toggle, added by each area layout (not the root layout, so auth routes stay shell-free). Officials get nav in the bar; the team shell stays minimal.
 
@@ -177,6 +177,7 @@ Built on the primitives; each is the single source for its concern.
 - **SubmissionsTable**: each team in the Lineup Window with status badge, version, time; outstanding first. A team removed after submitting keeps its row, marked Not admitted. The tournament's other teams are listed apart. Cards on mobile.
 - **LineupLayout** (read): entries in canonical event order (section 10), laid out as entered into Tournament Software.
 - **Lineup builder** (`EventPicks`): one dropdown per position listing the event's approved units in Approved Team List order (a player, or a pair on two lines). A player picked elsewhere in the event shows "Position N"; picking them again moves them.
+- **Team lists** (`team-lists.tsx`): any team's Approved Team List in the team's tournament, read only (US-50). Choose a team from a searchable list, own team first; its list shows each Event in tie order without rank numbers. On the Lineup Windows page and the builder it opens from a Team lists button: on lg, at the top of the page, as a column beside the page; below lg, in the `ActionBar`, as a bottom drawer (`Sheet`). The chosen team stays open while on the page, and resets on leaving it.
 - **RefreshTimer**: on official pages while a Lineup Window is open. A ring empties over the 30 second refresh, inside a Refresh button; hover shows the last update time.
 - **TieFormatSummary**: matches required per event.
 
@@ -191,6 +192,7 @@ Built on the primitives; each is the single source for its concern.
 - 409 (Lineup Window closed, not opened yet, or already opened): a toast or inline message in plain words.
 - 401: redirect to the matching sign-in.
 - 403: the action should already be hidden for the role; if reached, show a short "no permission" and do not retry.
+- 404: "not found", the same whether the record is missing or outside the caller's reach, so a team is never told that another team's data exists.
 
 **Tables**: shadcn Table, sticky header, no zebra (borders separate), row hover `--muted`. Always define empty, loading, and error states. Collapse to cards below md.
 
@@ -253,7 +255,7 @@ The rules engine is the final check for now, so a lineup that passes shows as Ap
 
 **Event order** (always, in every lineup layout and summary): Men's Singles, Women's Singles, Men's Doubles, Women's Doubles, Mixed Doubles.
 
-**Roles and routes**: see `phase-b-ui-plan.md` for the full route map and per-page components. Officials sign in with an account; teams with access details.
+**Roles and routes**: Officials sign in with an account; teams with access details. The officials' area also requires the Technical Official role. A team session in the officials' area, an account in the team area, or an account without the role sees only "You don't have access to this page", with no hint of what to do instead and no redirect elsewhere.
 
 ## 11. Code conventions
 

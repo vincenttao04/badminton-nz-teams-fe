@@ -15,8 +15,9 @@ import type { LineupEntry } from "@/lib/lineup";
 
 type LineupSubmit = components["schemas"]["LineupSubmitRequest"];
 
-// The team's tournament name and the Lineup Windows it can submit to, numbered as officials see them.
-// Refreshed every 30 seconds, so a window appears when an official opens it and drops away at its cut-off.
+// The team's tournament name and the opened Lineup Windows that admit it or hold its lineup, open or
+// closed, numbered as officials see them. Refreshed every 30 seconds, so a window appears when it opens
+// and moves to the past windows at its cut-off.
 export function useTeamLineupWindows() {
   return useQuery({
     queryKey: ["team", "windows"],
@@ -33,8 +34,8 @@ export function useLineupContext() {
   });
 }
 
-// The team's current lineup in a window it can submit to. Waits while there is
-// no window to ask about.
+// The team's latest lineup in a Lineup Window, open or closed. Waits while there
+// is no window to ask about.
 export function useTeamLineup(lineupWindowId: string | undefined) {
   return useQuery({
     queryKey: ["team", "windows", lineupWindowId, "lineup"],
@@ -66,5 +67,27 @@ export function useSubmitLineup() {
     mutationFn: (body: LineupSubmit) =>
       unwrap(api.POST("/v1/lineup/submit", { body })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team"] }),
+  });
+}
+
+// Every team in the team's tournament, its own included, to open their lists.
+export function useTournamentTeamList() {
+  return useQuery({
+    queryKey: ["team", "teams"],
+    queryFn: () => unwrap(api.GET("/v1/lineup/teams")),
+  });
+}
+
+// A team's current Approved Team List, read only. Its events are null when the
+// team has no list yet.
+export function useTeamApprovedList(teamId: string) {
+  return useQuery({
+    queryKey: ["team", "teams", teamId, "approved-list"],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/lineup/teams/{team_id}/approved-list", {
+          params: { path: { team_id: teamId } },
+        }),
+      ),
   });
 }

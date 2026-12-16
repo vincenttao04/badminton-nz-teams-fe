@@ -11,19 +11,28 @@ import { RefreshTimer } from "@/components/refresh-timer";
 import { StatusBadge } from "@/components/status-badge";
 import { Typography } from "@/components/typography";
 import { isNotFound } from "@/lib/api/errors";
-import { useLineup } from "@/lib/api/lineups";
+import { useLineup, useLineupVersions } from "@/lib/api/lineups";
 import { useDashboard } from "@/lib/api/tournaments";
 import { useLineupWindow } from "@/lib/api/windows";
 import { formatDateTime } from "@/lib/dates";
 import { lineupStatus, lineupWindowName } from "@/lib/windows";
 
+import { VersionHistory } from "./version-history";
+
 // One team's submitted lineup, read only, with the rules engine's check result
+// and every version the team submitted in the Lineup Window.
 export function LineupReview({ lineupId }: { lineupId: string }) {
   const lineup = useLineup(lineupId);
   const lineupWindow = useLineupWindow(lineup.data?.lineup_window_id);
   // Gets the window's name and checks for newer submissions. Loaded separately
   // so the page can render without waiting for it.
   const dashboard = useDashboard(lineupWindow.data?.tournament_id);
+  const index =
+    dashboard.data?.windows.findIndex(
+      ({ id }) => id === lineupWindow.data?.id,
+    ) ?? -1;
+  const current = dashboard.data?.windows[index];
+  const versions = useLineupVersions(lineupId, current?.status === "open");
 
   const error = lineup.error ?? lineupWindow.error;
   if (error) {
@@ -46,11 +55,6 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
 
   const { team_id, team_name, version, submitted_at, copied_at, entries } =
     lineup.data;
-  const index =
-    dashboard.data?.windows.findIndex(
-      ({ id }) => id === lineupWindow.data.id,
-    ) ?? -1;
-  const current = dashboard.data?.windows[index];
   const name = current ? lineupWindowName(index) : "Lineup Window";
   // The team's latest submission, refreshed with the dashboard, shows when a
   // newer version replaces this one.
@@ -85,7 +89,11 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
             <RefreshTimer
               updatedAt={dashboard.dataUpdatedAt}
               onRefresh={() =>
-                Promise.all([dashboard.refetch(), lineup.refetch()])
+                Promise.all([
+                  dashboard.refetch(),
+                  lineup.refetch(),
+                  versions.refetch(),
+                ])
               }
             />
           ) : null
@@ -93,17 +101,30 @@ export function LineupReview({ lineupId }: { lineupId: string }) {
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section aria-labelledby="check" className="space-y-3">
-          <Typography variant="h2" id="check">
-            Check result
-          </Typography>
-          <CheckResult result={lineup.data.result} />
-          <Typography variant="caption" as="p">
-            {status === "superseded"
-              ? "A newer version replaces this lineup."
-              : "Checked against the team's Approved Team List."}
-          </Typography>
-        </section>
+        <div className="space-y-6">
+          <section aria-labelledby="check" className="space-y-3">
+            <Typography variant="h2" id="check">
+              Check result
+            </Typography>
+            <CheckResult result={lineup.data.result} />
+            <Typography variant="caption" as="p">
+              {status === "superseded"
+                ? "A newer version replaces this lineup."
+                : "Checked against the team's Approved Team List."}
+            </Typography>
+          </section>
+
+          {versions.data ? (
+            <VersionHistory versions={versions.data} viewingId={lineupId} />
+          ) : versions.isError ? (
+            <ErrorState
+              title="Version history could not be loaded"
+              onRetry={() => versions.refetch()}
+            />
+          ) : (
+            <SkeletonText lines={3} />
+          )}
+        </div>
 
         <section aria-labelledby="lineup" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

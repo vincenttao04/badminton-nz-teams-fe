@@ -13,6 +13,7 @@ import {
   reviewSummary,
   splitLineupWindows,
   splitTeams,
+  teamCanSubmit,
   teamChoices,
   submissionStatus,
   type SubmissionSummary,
@@ -231,5 +232,13 @@ describe("teamChoices", () => {
     ]);
     expect([...choices.admitted]).toEqual([admitted.team_id]);
     expect([...choices.submitted]).toEqual([admitted.team_id]);
+  });
+});
+
+describe("teamCanSubmit", () => {
+  it("is true only for an open window that admits the team", () => {
+    expect(teamCanSubmit({ status: "open", admitted: true })).toBe(true);
+    expect(teamCanSubmit({ status: "open", admitted: false })).toBe(false);
+    expect(teamCanSubmit({ status: "closed", admitted: true })).toBe(false);
   });
 });

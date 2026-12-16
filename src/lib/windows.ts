@@ -4,6 +4,7 @@ import { formatDateTime, fromNzInput, toNzInput } from "@/lib/dates";
 
 export type SubmissionSummary = components["schemas"]["SubmissionSummary"];
 type LineupStatus = components["schemas"]["LineupStatus"];
+type LineupWindowStatus = components["schemas"]["LineupWindowStatus"];
 
 // Lineup Windows are named by opening order: the first opened is Lineup Window 1.
 export function lineupWindowName(index: number) {
@@ -122,4 +123,12 @@ export function openWindowTimesError(
     return "The cut-off must be in the future.";
   }
   return null;
+}
+
+// A team can submit to a window only while it is open and admits the team.
+export function teamCanSubmit(lineupWindow: {
+  status: LineupWindowStatus;
+  admitted: boolean;
+}) {
+  return lineupWindow.status === "open" && lineupWindow.admitted;
 }

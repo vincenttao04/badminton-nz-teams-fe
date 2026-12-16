@@ -1,8 +1,10 @@
 "use client";
 
 import { CheckCircleIcon } from "@phosphor-icons/react";
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { ActionBar } from "@/components/action-bar";
 import { BackLink } from "@/components/back-link";
 import { CheckResult } from "@/components/check-result";
 import { EmptyState } from "@/components/empty-state";
@@ -11,7 +13,7 @@ import { SkeletonText } from "@/components/loading-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Typography } from "@/components/typography";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 import {
   useLineupCheck,
@@ -23,6 +25,7 @@ import {
 import { formatDateTime } from "@/lib/dates";
 import type { Event } from "@/lib/events";
 import {
+  entryIds,
   eventPositions,
   sameEntries,
   toEntries,
@@ -32,8 +35,14 @@ import {
   type Picks,
   type Unit,
 } from "@/lib/lineup";
-import { lineupStatus } from "@/lib/windows";
+import { lineupStatus, teamCanSubmit } from "@/lib/windows";
 
+import {
+  TeamListsDrawer,
+  TeamListsToggle,
+  useTeamLists,
+  WithTeamLists,
+} from "../../../team-lists/team-lists";
 import { EventPicks } from "./event-picks";
 
 type LineupContext = components["schemas"]["LineupContextResponse"];
@@ -48,12 +57,13 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
   const lineupWindows = useTeamLineupWindows();
   const context = useLineupContext();
   const lineupWindow = lineupWindows.data?.windows.find(
-    ({ id }) => id === lineupWindowId,
+    (item) => item.id === lineupWindowId && teamCanSubmit(item),
   );
   const current = useTeamLineup(
     lineupWindow?.lineup ? lineupWindowId : undefined,
   );
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
+  const lists = useTeamLists();
 
   const error = lineupWindows.error ?? context.error ?? current.error;
   if (error) {
@@ -65,7 +75,8 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
           onRetry={() => {
             lineupWindows.refetch();
             context.refetch();
-            current.refetch();
+            // The lineup query waits until the window has a lineup.
+            if (lineupWindow?.lineup) current.refetch();
           }}
         />
       </div>
@@ -79,82 +90,104 @@ export function LineupBuilder({ lineupWindowId }: { lineupWindowId: string }) {
     return <SkeletonText lines={8} />;
   }
   if (!lineupWindow) {
+    const listed = lineupWindows.data.windows.find(
+      ({ id }) => id === lineupWindowId,
+    );
     return (
       <div className="space-y-6">
         {backLink}
         <EmptyState
           title="This Lineup Window is not open"
-          description="It may have closed, or its cut-off may have passed."
+          description="It may have closed, or your team may no longer be admitted to it."
+          action={
+            listed?.lineup ? (
+              <Link
+                href={`/team/windows/${lineupWindowId}`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                View your lineup
+              </Link>
+            ) : undefined
+          }
         />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {backLink}
-      <PageHeader
-        title="Tie Lineup"
-        description={
-          <>
-            {lineupWindow.description ? (
-              <span className="text-foreground block">
-                {lineupWindow.description}
-              </span>
-            ) : null}
-            {`Lineup Window ${lineupWindow.number}. Cut-off ${formatDateTime(lineupWindow.closes_at)}.`}
-          </>
-        }
-      />
+    // On a computer, the Team lists button at the top opens Team lists
+    // beside the builder, lined up with the heading below the back link. On
+    // smaller screens it opens from the button in the bottom bar.
+    <WithTeamLists lists={lists} className="lg:mt-[4.25rem]">
+      <div className="space-y-6">
+        {backLink}
+        <PageHeader
+          title="Tie Lineup"
+          actions={<TeamListsToggle lists={lists} />}
+          description={
+            <>
+              {lineupWindow.description ? (
+                <span className="text-foreground block">
+                  {lineupWindow.description}
+                </span>
+              ) : null}
+              {`Lineup Window ${lineupWindow.number}. Cut-off ${formatDateTime(lineupWindow.closes_at)}.`}
+            </>
+          }
+        />
 
-      {submitted ? (
-        <div className="border-success/30 bg-success-subtle flex gap-3 border p-4">
-          <CheckCircleIcon
-            aria-hidden
-            className="text-success mt-0.5 size-5 shrink-0"
-          />
-          <div className="space-y-1" role="status">
-            <Typography variant="h4" as="p">
-              Lineup submitted
-            </Typography>
-            <Typography variant="body-sm">
-              Version {submitted.version}, received{" "}
-              {formatDateTime(submitted.submitted_at)}.{" "}
-              {submitted.result.ok
-                ? "No issues found."
-                : "The check found issues."}{" "}
-              You can change it until the cut-off.
-            </Typography>
+        {submitted ? (
+          <div className="border-success/30 bg-success-subtle flex gap-3 border p-4">
+            <CheckCircleIcon
+              aria-hidden
+              className="text-success mt-0.5 size-5 shrink-0"
+            />
+            <div className="space-y-1" role="status">
+              <Typography variant="h4" as="p">
+                Lineup submitted
+              </Typography>
+              <Typography variant="body-sm">
+                Version {submitted.version}, received{" "}
+                {formatDateTime(submitted.submitted_at)}.{" "}
+                {submitted.result.ok
+                  ? "No issues found."
+                  : "The check found issues."}{" "}
+                You can change it until the cut-off.
+              </Typography>
+            </div>
           </div>
-        </div>
-      ) : lineupWindow.lineup ? (
-        <div className="bg-card flex items-center justify-between gap-3 border p-4">
-          <div className="space-y-1">
-            <Typography variant="h4" as="p">
-              Your current lineup
-            </Typography>
-            <Typography variant="caption" as="p">
-              Version {lineupWindow.lineup.version}, submitted{" "}
-              {formatDateTime(lineupWindow.lineup.submitted_at)}. Submitting
-              again replaces it.
-            </Typography>
+        ) : lineupWindow.lineup ? (
+          <div className="bg-card flex items-center justify-between gap-3 border p-4">
+            <div className="space-y-1">
+              <Typography variant="h4" as="p">
+                Your current lineup
+              </Typography>
+              <Typography variant="caption" as="p">
+                Version {lineupWindow.lineup.version}, submitted{" "}
+                {formatDateTime(lineupWindow.lineup.submitted_at)}. Submitting
+                again replaces it.
+              </Typography>
+            </div>
+            <StatusBadge status={lineupStatus(lineupWindow.lineup.status)} />
           </div>
-          <StatusBadge status={lineupStatus(lineupWindow.lineup.status)} />
-        </div>
-      ) : null}
+        ) : null}
 
-      {/* Keyed by version, so the picks restart from each new submission. */}
-      <BuilderForm
-        key={current.data?.version ?? 0}
-        lineupWindowId={lineupWindow.id}
-        context={context.data}
-        initial={current.data?.entries ?? []}
-        onSubmitted={(result) => {
-          setSubmitted(result);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-      />
-    </div>
+        {/* Keyed by version, so the picks restart from each new submission. */}
+        <BuilderForm
+          key={current.data?.version ?? 0}
+          lineupWindowId={lineupWindow.id}
+          context={context.data}
+          initial={entryIds(current.data?.entries ?? [])}
+          onSubmitted={(result) => {
+            setSubmitted(result);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          teamLists={
+            <TeamListsDrawer lists={lists} className="h-11 lg:hidden" />
+          }
+        />
+      </div>
+    </WithTeamLists>
   );
 }
 
@@ -163,11 +196,14 @@ function BuilderForm({
   context,
   initial,
   onSubmitted,
+  teamLists,
 }: {
   lineupWindowId: string;
   context: LineupContext;
   initial: LineupEntry[];
   onSubmitted: (result: Submitted) => void;
+  // The Team lists button, beside Submit where a phone thumb reaches it.
+  teamLists: ReactNode;
 }) {
   const { tie_format, approved_list } = context;
   const [picks, setPicks] = useState<Picks>(() =>
@@ -249,25 +285,28 @@ function BuilderForm({
       </section>
 
       {/* The one action kept in reach. */}
-      <div className="bg-background sticky bottom-0 -mx-4 space-y-2 border-t px-4 py-3">
+      <ActionBar>
         {submit.isError ? (
           <p role="alert" className="text-danger text-sm">
             {submit.error.message}
           </p>
         ) : null}
-        <Button
-          size="lg"
-          className="h-11 w-full"
-          disabled={!ready || submit.isPending}
-          onClick={() =>
-            submit.mutate(
-              { lineup_window_id: lineupWindowId, entries },
-              { onSuccess: onSubmitted },
-            )
-          }
-        >
-          {submit.isPending ? "Submitting…" : "Submit lineup"}
-        </Button>
+        <div className="flex gap-2">
+          {teamLists}
+          <Button
+            size="lg"
+            className="h-11 flex-1"
+            disabled={!ready || submit.isPending}
+            onClick={() =>
+              submit.mutate(
+                { lineup_window_id: lineupWindowId, entries },
+                { onSuccess: onSubmitted },
+              )
+            }
+          >
+            {submit.isPending ? "Submitting…" : "Submit lineup"}
+          </Button>
+        </div>
         <Typography variant="caption" as="p" className="text-center">
           {!complete
             ? `Pick every position to submit: ${entries.length} of ${total} done.`
@@ -279,7 +318,7 @@ function BuilderForm({
                   ? "Ready to submit."
                   : "Fix the issues above to submit."}
         </Typography>
-      </div>
+      </ActionBar>
     </>
   );
 }

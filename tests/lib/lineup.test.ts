@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Event } from "@/lib/events";
 import {
+  entryIds,
   eventPositions,
   eventUnits,
   pickedInEvent,
@@ -159,5 +160,29 @@ describe("sameEntries", () => {
     expect(sameEntries([pair], [{ ...pair, partner_id: "c" }])).toBe(false);
     expect(sameEntries([pair], [{ ...pair, position: 2 }])).toBe(false);
     expect(sameEntries([singles, pair], [pair])).toBe(false);
+  });
+});
+
+describe("entryIds", () => {
+  it("turns a submitted lineup into the ids the API takes", () => {
+    expect(
+      entryIds([
+        {
+          event: "mens_doubles",
+          position: 1,
+          player: player("a"),
+          partner: player("b"),
+        },
+        {
+          event: "mens_singles",
+          position: 1,
+          player: player("x"),
+          partner: null,
+        },
+      ]),
+    ).toEqual([
+      { event: "mens_doubles", position: 1, player_id: "a", partner_id: "b" },
+      { event: "mens_singles", position: 1, player_id: "x", partner_id: null },
+    ]);
   });
 });

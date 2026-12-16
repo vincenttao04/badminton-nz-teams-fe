@@ -2,7 +2,7 @@ import type { components } from "@/lib/api/schema";
 import { EVENTS, type Event } from "@/lib/events";
 
 // An approved player (singles) or pair (doubles) from the Approved Team List.
-export type Unit = components["schemas"]["ApprovedEntryResponse"];
+export type Unit = components["schemas"]["EntryResponse"];
 export type Player = Unit["player"];
 export type LineupEntry = components["schemas"]["LineupEntryInput"];
 export type TieFormat = Record<string, number>;
@@ -120,4 +120,14 @@ export function sameEntries(a: LineupEntry[], b: LineupEntry[]) {
       .sort()
       .join(",");
   return matches(a) === matches(b);
+}
+
+// A submitted lineup's matches as the player ids the API takes.
+export function entryIds(entries: Unit[]): LineupEntry[] {
+  return entries.map(({ event, position, player, partner }) => ({
+    event,
+    position,
+    player_id: player.id,
+    partner_id: partner?.id ?? null,
+  }));
 }

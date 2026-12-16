@@ -3,17 +3,19 @@ import type { ReactNode } from "react";
 import { NavBar } from "@/components/nav-bar";
 import { RequireSession } from "@/components/require-session";
 
-// Teams act on a phone, one action at a time: narrow centred column with room
-// for a sticky action bar.
+import { TeamMain } from "./team-main";
+
+// Teams act on a phone, one action at a time, in a narrow centred column (see
+// TeamMain).
 export default function TeamLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <NavBar />
-      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-4 py-6">
+      <TeamMain>
         <RequireSession kind="team" signInPath="/team/login">
           {children}
         </RequireSession>
-      </main>
+      </TeamMain>
     </>
   );
 }
